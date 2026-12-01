@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
-import { checkRate, ipKey, takeBudget, utcDay } from '../src/order/limits';
+import wranglerJsonc from '../../wrangler.jsonc?raw';
+import { checkRate, DAILY_AI_CAP, ipKey, networkOf, takeBudget, utcDay } from '../src/order/limits';
 
 const T0 = Date.UTC(2026, 10, 24, 9, 0, 0);
 const min = 60_000;
@@ -69,5 +70,31 @@ describe('takeBudget', () => {
     expect(await takeBudget(env.DB, lastMs, 1)).toBe(true);
     expect(await takeBudget(env.DB, lastMs, 1)).toBe(false);
     expect(await takeBudget(env.DB, lastMs + 1, 1)).toBe(true);
+  });
+});
+
+describe('networkOf', () => {
+  it('keeps an IPv4 address, including one written inside IPv6', () => {
+    expect(networkOf('203.0.113.7')).toBe('203.0.113.7');
+    expect(networkOf('::ffff:203.0.113.7')).toBe('::ffff:203.0.113.7');
+    expect(networkOf('')).toBe('');
+  });
+
+  it('reduces an IPv6 address to its /64, however it is written', () => {
+    expect(networkOf('2001:db8:aa:bb:1:2:3:4')).toBe('2001:db8:aa:bb::/64');
+    expect(networkOf('2001:0DB8:00aa:00bb::9')).toBe('2001:db8:aa:bb::/64');
+    expect(networkOf('2001:db8::1')).toBe('2001:db8:0:0::/64');
+    expect(networkOf('::1')).toBe('0:0:0:0::/64');
+    expect(networkOf('2001:db8:aa:cc::1')).not.toBe(networkOf('2001:db8:aa:bb::1'));
+  });
+});
+
+describe('AI budget across environments', () => {
+  it('when production and staging both have AI on, their daily caps fit the free allowance together (119 calls)', () => {
+    const config = JSON.parse(wranglerJsonc.replace(/^\s*\/\/.*$/gm, '')) as Record<string, any>;
+    const caps = [config, config.env.staging]
+      .filter((e) => e.vars.ORDER_ENABLED === 'true')
+      .map((e) => Number(e.vars.AI_DAILY_CAP ?? DAILY_AI_CAP));
+    expect(caps.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(119);
   });
 });

@@ -3,7 +3,7 @@ import type { Env } from '../index';
 import { readBodyLimited } from './body';
 import { baseWeights } from './handler';
 import { bump, chunkIdsOf, scoreSignal, type OutcomeColumn } from '../db/outcomes';
-import { checkRate, ipKey, utcDay } from './limits';
+import { checkRate, ipKey, networkOf, utcDay } from './limits';
 import { CONVERSATION_ID } from './request';
 import { nextScore, SIGNAL_SCORES, type SignalType } from './score';
 import { learn } from './weights';
@@ -49,7 +49,7 @@ export async function handleSignal(c: Context<{ Bindings: Env }>) {
   if (!c.env.IP_SALT_SECRET) return c.json({ error: 'unavailable' }, 503);
   const now = Date.now();
   // "signal:" keeps this bucket apart from the order limits, so clicking never uses up a visitor's orders.
-  const key = await ipKey(`signal:${c.req.header('cf-connecting-ip') ?? ''}`, c.env.IP_SALT_SECRET, utcDay(now));
+  const key = await ipKey(`signal:${networkOf(c.req.header('cf-connecting-ip') ?? '')}`, c.env.IP_SALT_SECRET, utcDay(now));
   if (!(await checkRate(c.env.DB, key, now, SIGNAL_BURST, SIGNAL_DAILY))) return c.json({ error: 'too many signals' }, 429);
 
   const { meta } = await c.env.DB

@@ -12,7 +12,7 @@ import type { Env } from '../index';
 import { readBodyLimited } from './body';
 import { enforceAnswer, enforceCitations } from './citations';
 import { answerFromProfile } from '../../../lib/order/facts';
-import { checkRate, DAILY_AI_CAP, ipKey, takeBudget, utcDay } from './limits';
+import { checkRate, DAILY_AI_CAP, ipKey, networkOf, takeBudget, utcDay } from './limits';
 import { scoreFollowUp } from './followup';
 import { orderKind } from '../../../lib/order/kind';
 import { callModel, sentencesSchema } from './model';
@@ -73,17 +73,22 @@ async function serve(c: Context<{ Bindings: Env }>, text: string, ip: string, co
   /** Answers, and keeps the turn (full text, 30 days) when the visitor sent a conversation id. House-menu answers aren't kept: nothing was answered. */
   const answer = async (result: OrderResult, chunkIds: string[] = []) => {
     if (conversationId && result.kind !== 'house-menu') {
-      await scoreFollowUp(c.env.DB, now, conversationId, text, query.queryVector, searchIndex, vectors, baseWeights);
-      const turnId = await recordTurn(c.env.DB, { conversationId, text: text.trim(), kind: result.kind, chunkIds, now, vector: query.queryVector });
-      await bump(c.env.DB, now, 'turns');
-      return c.json<Answered>({ ...result, turnId });
+      try {
+        await scoreFollowUp(c.env.DB, now, conversationId, text, query.queryVector, searchIndex, vectors, baseWeights);
+        const turnId = await recordTurn(c.env.DB, { conversationId, text: text.trim(), kind: result.kind, chunkIds, now, vector: query.queryVector });
+        await bump(c.env.DB, now, 'turns');
+        return c.json<Answered>({ ...result, turnId });
+      } catch {
+        // The answer exists and may have used budget: send it, without a turn id, so no signals are asked for.
+        console.error('order: could not store the turn');
+      }
     }
     return c.json<OrderResult>(result);
   };
 
   // 3 rate limit. Without the salt an IP hash is guessable, so fail closed and store nothing.
   if (!c.env.IP_SALT_SECRET) return c.json(houseMenu('disabled'));
-  const key = await ipKey(ip, c.env.IP_SALT_SECRET, utcDay(now));
+  const key = await ipKey(networkOf(ip), c.env.IP_SALT_SECRET, utcDay(now));
   if (!(await checkRate(c.env.DB, key, now))) return c.json(houseMenu('rate-limit'), 429);
 
   // 4 screen
