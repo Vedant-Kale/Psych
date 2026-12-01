@@ -258,3 +258,33 @@ describe('POST /api/order — unanswered orders are noted', () => {
   });
 });
 
+
+describe('POST /api/order — storage and rate limits', () => {
+  it('an answer still reaches the visitor when keeping the turn fails', async () => {
+    const DB = {
+      prepare: (sql: string) => {
+        if (/\bturns\b/.test(sql)) throw new Error('turns table unavailable');
+        return env.DB.prepare(sql);
+      },
+      batch: env.DB.batch.bind(env.DB),
+    };
+    const res = await worker.fetch(
+      new Request(url, {
+        method: 'POST',
+        body: JSON.stringify({ text: 'where does he study?', turnstileToken: 'tok', conversationId: 'c'.repeat(22) }),
+        headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.251' },
+      }),
+      { ...env, DB },
+      createExecutionContext(),
+    );
+    const body = await res.json<{ kind: string; turnId?: number }>();
+    expect(body.kind).toBe('fact');
+    expect(body.turnId).toBeUndefined();
+  });
+
+  it('IPv6 addresses from one /64 network share a rate limit', async () => {
+    const statuses = [];
+    for (let i = 1; i <= 6; i++) statuses.push((await order('where does he study?', `2001:db8:aa:bb::${i}`)).status);
+    expect(statuses).toEqual([200, 200, 200, 200, 200, 429]);
+  });
+});

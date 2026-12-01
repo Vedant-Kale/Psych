@@ -81,3 +81,18 @@ test('graph.json is served with every post and project as a node', async ({ requ
   expect(ids).toContain('why-bars-light-amber');
   expect(graph.links.length).toBeGreaterThan(0);
 });
+
+for (const path of ['/', '/facts/', '/order/', '/privacy/', '/influences/', `/projects/${projects[0]?.slug}/`, '/palace/why-bars-light-amber/']) {
+  test(`the footer on ${path} leads back to the night, the facts, the privacy notice and the credits`, async ({ page }) => {
+    await page.goto(path);
+    const nav = page.getByRole('contentinfo').getByRole('navigation', { name: 'Site' });
+    for (const href of ['/', '/facts/', '/order/', '/privacy/', '/influences/']) await expect(nav.locator(`a[href="${href}"]`)).toBeVisible();
+  });
+}
+
+test('the order page says what is kept, with the privacy notice linked before the order button', async ({ page }) => {
+  await page.goto('/order/');
+  const main = page.getByRole('main');
+  await expect(main).toContainText('kept for 30 days');
+  await expect(main.getByRole('link', { name: 'What is kept and why' })).toHaveAttribute('href', '/privacy/');
+});

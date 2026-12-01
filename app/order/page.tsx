@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { Order } from '@/components/order/Order';
 import type { Sources } from '@/components/order/SourceLinks';
 import { allPosts, allProjects, profile } from '@/lib/content';
@@ -18,6 +19,9 @@ export default function OrderPage() {
       <h1>The Order</h1>
       <p className="lead">
         Tell me the engineer you need. I&apos;ll mix it from work I&apos;ve actually done, and show where each part comes from.
+      </p>
+      <p className="meta">
+        Your orders are kept for 30 days, never with your IP address. <Link href="/privacy/">What is kept and why</Link>
       </p>
       <Order sources={sources} profile={profile()} />
     </main>

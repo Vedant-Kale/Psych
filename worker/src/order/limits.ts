@@ -7,6 +7,19 @@ export const DAILY_AI_CAP = 100;
 
 export const utcDay = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
+/**
+ * What a rate limit counts as one visitor: an IPv4 address, or the /64 network of an IPv6 address, because a single
+ * connection is handed a whole /64 and could otherwise use a new address for every order.
+ */
+export function networkOf(ip: string): string {
+  if (!ip.includes(':') || ip.includes('.')) return ip;
+  const [head = '', tail] = ip.split('::');
+  const left = head ? head.split(':') : [];
+  const right = tail ? tail.split(':') : [];
+  const groups = tail === undefined ? left : [...left, ...Array<string>(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right];
+  return `${groups.slice(0, 4).map((g) => parseInt(g, 16).toString(16)).join(':')}::/64`;
+}
+
 /** sha256 hex of `ip|salt|day`: one-way, and rotates every UTC day so keys can't be linked across days. */
 export async function ipKey(ip: string, salt: string, day: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${ip}|${salt}|${day}`));
