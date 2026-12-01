@@ -35,3 +35,6 @@ next-env.d.ts
 
 # downloaded CC0 source assets (python3 -I assets/fetch.py)
 assets/cache/
+
+# Python bytecode from the Blender scripts
+__pycache__/
