@@ -95,6 +95,26 @@ describe('postBody', () => {
   });
 });
 
+describe('filler words never match', () => {
+  const index = MiniSearch.loadJSON<Chunk>(
+    buildSearchIndex([
+      ...chunkDocument('story', 'Final', 'As a captain I was at the match and he was with the team who had a plan for what to do.'),
+      ...chunkDocument('project', 'Finance app', 'Row-level security in Postgres.'),
+    ]),
+    searchOptions,
+  );
+
+  it('an order about something undocumented finds nothing, however many filler words it shares', () => {
+    expect(index.search('an engineer who has run a Kubernetes platform at scale')).toEqual([]);
+    expect(index.search('what is he and who was she with')).toEqual([]);
+  });
+
+  it('real words still match', () => {
+    expect(index.search('tell me about a time he captained a team')[0]?.id).toBe('story#0');
+    expect(index.search('someone who knows row-level security')[0]?.id).toBe('project#0');
+  });
+});
+
 describe('buildSearchIndex', () => {
   it("round-trip: loaded index finds 'row-level security' in the expense-track project chunk", () => {
     const md = readFileSync('content/projects/expense-track.md', 'utf8').replace(/^---[\s\S]*?\n---\n/, '');
