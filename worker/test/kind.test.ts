@@ -137,6 +137,8 @@ describe('prompts per kind', () => {
     const behaviour = buildMessages('how did he do x', chunks, [], 'behaviour')[0]!.content;
     expect(behaviour).toBe(BEHAVIOUR_PROMPT);
     expect(BEHAVIOUR_PROMPT).toMatch(/first person/i);
+    expect(BEHAVIOUR_PROMPT).toMatch(/"he", "his" or "Vedant".*means you/i); // the model otherwise echoes the interviewer's "he"
+    expect(BEHAVIOUR_PROMPT).toMatch(/never write "he"/i);
     expect(BEHAVIOUR_PROMPT).toMatch(/80 words/);
     expect(BEHAVIOUR_PROMPT).toMatch(/"sentences"/);
   });
