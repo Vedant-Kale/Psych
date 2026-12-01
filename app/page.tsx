@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { Clock } from '@/components/night/Clock';
 import { StatusBadge } from '@/components/StatusBadge';
 import { allProjects, allRoadmap, postBySlug } from '@/lib/content';
 import { projectStatuses } from '@/lib/content/schema';
@@ -66,6 +67,7 @@ export default function Home() {
       <Link className="skip night-skip" href="/facts/">
         Skip to the facts
       </Link>
+      <Clock />
       <header className="night-opening">
         <h1>PSYCH</h1>
         <p className="lead">One night in Melbourne, from dusk to dawn.</p>
