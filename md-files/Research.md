@@ -86,7 +86,7 @@ Five interview-style orders on the live site (in Brave): 1 of 5 good. The model 
 
 ## 7. Launch gates for The Order v2
 
-Status: **not run yet.** It needs the first stories (#60) and a private beta of 10–20 people on the staging URL. The AI stays off in production until every gate passes **and** the owner says yes.
+Status: **partly run (2026-12-01): not ready.** The three simulator gates pass; the three beta gates have no data. The AI stays off in production until every gate passes **and** the owner says yes.
 
 How to produce the report (each step prints JSON; `evals/gates.ts` reads the files):
 
@@ -99,4 +99,23 @@ How to produce the report (each step prints JSON; `evals/gates.ts` reads the fil
 
 A gate with too little data (fewer than 80 held-out turns, 50 follow-ups, 10 ratings) reports `no-data` and blocks the launch.
 
-<!-- Paste the report here when it has been run. -->
+### Launch gate report 2026-12-01
+
+| Gate | Target | Result | Status |
+|---|---|---|---|
+| Over-claims | 0 | 0 | pass |
+| Satisfied on held-out | ≥ 80% | 100% | pass |
+| Rephrase rate | ≤ 10% | — | no-data |
+| Top 30 interview questions | 30 of 30 | 30 of 30 | pass |
+| Beta average | ≥ 4/5 | — | no-data |
+| Cost | ≤ 100 calls a day | — | no-data |
+
+Not ready: Rephrase rate (no-data), Beta average (no-data), Cost (no-data).
+
+How to read it:
+
+- **"Satisfied" is lenient.** Most expectations accept an honest "none": 21 of the 85 held-out turns and 7 of the top 30 got one, including "why does he write about lighting in bars?" although a post covers it. Zero over-claims is the firm result.
+- **"0 over-claims" means the automatic checks found none** (forbidden words, credentials, hedges). They do not catch a loose paraphrase.
+- **One over-claim was found and fixed on this date:** a mix repeated "fifty" from the order; numbers written as words are now checked like digits. The first held-out run failed the gate; the run above is after the fix.
+- **One run each.** The model is not deterministic, so a later run can differ.
+- Real AI use on the gate run: 108 model calls, about 2,995 Neurons (about 28 a call with the stories indexed).
