@@ -313,7 +313,7 @@ test('suggests asking about work the answer did not use; a suggestion fills the 
   await withSignals(page, mixTurn); // cites expense-track only
   await order(page);
   const chips = page.getByRole('button', { name: /^Tell me about / });
-  await expect(chips).toHaveCount(1);
+  await expect(chips).toHaveCount(2); // the two documented posts the answer did not use
   await expect(page.getByRole('button', { name: /expense-track/ })).toHaveCount(0);
   const text = (await chips.first().textContent())!;
   await chips.first().click();
