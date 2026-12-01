@@ -12,6 +12,10 @@ const rawLayer = z.object({
 
 const numbers = (s: string) => new Set(s.match(/\d+(?:[.,]\d+)?/g) ?? []);
 
+// Numbers spelled out ("fifty engineers", "a decade") are claims just like digits. "one" is left out: ordinary English.
+const NUMBER_WORDS = /\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|dozen|decade)s?\b/gi;
+const numberWords = (s: string) => (s.match(NUMBER_WORDS) ?? []).map((w) => w.toLowerCase());
+
 // The model guessing past the evidence ("could indicate he values feedback").
 const HEDGE = /\b(could|may|might|suggests?|suggesting|indicates?|indicating|implies|imply|implying|likely|possibly|perhaps|probably|seems?)\b/i;
 
@@ -54,6 +58,8 @@ function claimIsSupported(claim: string, source: string, order = ''): boolean {
   if (namesInOrder(order).some((n) => word(n).test(claim) && !word(n).test(source))) return false;
   const supported = numbers(source);
   if ([...numbers(claim)].some((n) => !supported.has(n))) return false;
+  const said = new Set(numberWords(source));
+  if (numberWords(claim).some((w) => !said.has(w))) return false;
   if (HEDGE.test(claim)) return false;
   return !CLAIMS.some((re) => re.test(claim) && !re.test(source));
 }
@@ -100,7 +106,7 @@ const THIRD_PERSON = /\b(he|his|him|himself|vedant|kale)\b/i;
 
 /**
  * The same guarantee for a behaviour answer: each sentence must cite evidence we supplied and be supported by it,
- * speak in the first person, and the whole answer stops at the last full sentence that fits in 80 words.
+ * speak in the first person, come from the same one source as the rest (two stories are never stitched together), and the whole answer stops at the last full sentence that fits in 80 words.
  * Null when nothing survives, so the visitor gets an honest "no" instead of a stretch.
  */
 export function enforceAnswer(raw: unknown, chunks: Chunk[], order = ''): { text: string; evidenceIds: string[] } | null {
@@ -118,6 +124,7 @@ export function enforceAnswer(raw: unknown, chunks: Chunk[], order = ''): { text
   const byId = new Map(chunks.map((c) => [c.id, c]));
   const kept: string[] = [];
   const ids = new Set<string>();
+  let story: string | undefined; // the source of the first kept sentence: one answer, one story
   let wordCount = 0;
   for (const candidate of top.data.sentences) {
     const parsed = rawSentence.safeParse(candidate);
@@ -126,8 +133,11 @@ export function enforceAnswer(raw: unknown, chunks: Chunk[], order = ''): { text
     const cited = evidence_ids.map((id) => byId.get(id));
     if (cited.some((c) => c === undefined)) continue;
     if (THIRD_PERSON.test(text) || !claimIsSupported(text, cited.map((c) => c!.text).join('\n'), order)) continue;
+    const sources = new Set(cited.map((c) => c!.sourceId));
+    if (sources.size > 1 || (story !== undefined && !sources.has(story))) continue;
     const n = text.split(/\s+/).length;
     if (wordCount + n > MAX_ANSWER_WORDS) break;
+    story ??= cited[0]!.sourceId;
     wordCount += n;
     kept.push(text);
     evidence_ids.forEach((id) => ids.add(id));
