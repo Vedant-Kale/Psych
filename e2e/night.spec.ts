@@ -125,21 +125,26 @@ test('coming back to the night from another page brings it and its clock back', 
   expect(errors).toEqual([]);
 });
 
-for (const [screen, size, file] of [
-  ['a wide screen', { width: 1280, height: 720 }, 'bar-wide.webp'],
-  ['a phone', { width: 390, height: 844 }, 'bar-phone.webp'],
+const SETS = ['pitch', 'bar', 'desk', 'walk', 'dawn'] as const;
+
+for (const [screen, size, layout] of [
+  ['a wide screen', { width: 1280, height: 720 }, 'wide'],
+  ['a phone', { width: 390, height: 844 }, 'phone'],
 ] as const) {
-  test(`the 21:00 hour shows the rendered bar on ${screen}`, async ({ page, request }) => {
+  test(`every hour has its rendered picture on ${screen}`, async ({ page, request }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize(size);
     await page.goto('/');
-    const image = page.getByRole('region', { name: HOURS[1]! }).locator('img');
-    await image.scrollIntoViewIfNeeded();
-    await expect.poll(() => image.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
-    const src = await image.evaluate((i: HTMLImageElement) => i.currentSrc);
-    expect(src).toContain(`/night/${file}`);
-    // Decorative: the hour's words already say what the scene is.
-    await expect(image).toHaveAttribute('alt', '');
-    expect((await (await request.get(src)).body()).byteLength).toBeLessThan(250 * 1024);
+    for (const [i, set] of SETS.entries()) {
+      const image = page.getByRole('region', { name: HOURS[i]! }).locator('img');
+      await image.scrollIntoViewIfNeeded();
+      await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+      const src = await image.evaluate((el: HTMLImageElement) => el.currentSrc);
+      expect(src).toContain(`/night/${set}-${layout}.webp`);
+      // Decorative: the hour's words already say what the scene is.
+      await expect(image).toHaveAttribute('alt', '');
+      expect((await (await request.get(src)).body()).byteLength).toBeLessThan(250 * 1024);
+    }
   });
 }
 
@@ -150,47 +155,66 @@ test('the credits name the free assets and the tool the bar was made with', asyn
   for (const name of ['three.js', 'React Three Fiber', 'postprocessing']) await expect(page.getByRole('link', { name, exact: true })).toBeVisible();
 });
 
-// ---- the 21:00 bar in 3D ----
+// ---- the night in 3D: one canvas, one take ----
 
-const stage = (page: Page) => page.locator('canvas.hour-stage, .hour-stage canvas');
-const goToBar = (page: Page) => page.evaluate(() => window.scrollTo(0, document.getElementById('bar')!.offsetTop));
+const world = (page: Page) => page.locator('.night-world canvas');
+const ready = (page: Page, set: string) => expect(page.locator(`.night-world[data-ready="${set}"]`)).toBeAttached({ timeout: 30_000 });
+const goTo = (page: Page, id: string) => page.evaluate((i) => window.scrollTo(0, document.getElementById(i)!.offsetTop), id);
+const watch3d = (page: Page) => {
+  const files: string[] = [];
+  page.on('request', (r) => r.url().includes('/night/3d/') && files.push(new URL(r.url()).pathname.replace('/night/3d/', '')));
+  return files;
+};
 
 for (const [screen, size, layout] of [
   ['a wide screen', { width: 1280, height: 720 }, 'wide'],
   ['a phone', { width: 390, height: 844 }, 'phone'],
 ] as const) {
-  test(`the bar becomes a 3D scene on ${screen}`, async ({ page }) => {
+  test(`one 3D take runs through all five hours on ${screen}`, async ({ page }) => {
+    test.slow();
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    const files: string[] = [];
-    page.on('request', (r) => r.url().includes('/night/3d/') && files.push(new URL(r.url()).pathname));
+    const files = watch3d(page);
     await page.setViewportSize(size);
     await page.goto('/');
-    await goToBar(page);
-    await expect(page.locator('.hour-stage[data-ready]')).toBeAttached({ timeout: 20_000 });
-    await expect(stage(page)).toHaveCount(1);
-    expect(files.length).toBeGreaterThan(0);
-    expect(files.every((f) => f.startsWith(`/night/3d/${layout}/`))).toBe(true);
-    // Decorative: the words say what the scene is, and it must never swallow a tap or a scroll.
-    await expect(page.locator('.hour-stage')).toHaveAttribute('aria-hidden', 'true');
-    await expect(page.locator('.hour-stage')).toHaveCSS('pointer-events', 'none');
+    await ready(page, 'pitch');
+    for (const [i, id] of ['pitch', 'bar', 'desk', 'coffee', 'dawn'].entries()) {
+      await goTo(page, id);
+      await ready(page, SETS[i]!);
+      await expect(world(page)).toHaveCount(1);
+    }
+    expect(files.every((f) => f.split('/')[1] === layout)).toBe(true);
+    expect(new Set(files.map((f) => f.split('/')[0]))).toEqual(new Set(SETS));
+    // Decorative: the words say what each scene is, and it must never swallow a tap or a scroll.
+    await expect(page.locator('.night-world')).toHaveAttribute('aria-hidden', 'true');
+    await expect(page.locator('.night-world')).toHaveCSS('pointer-events', 'none');
     expect(errors).toEqual([]);
   });
 }
 
-test('reduced motion keeps the still picture and downloads no 3D', async ({ page }) => {
-  const files: string[] = [];
-  page.on('request', (r) => r.url().includes('/night/3d/') && files.push(r.url()));
+test('an hour is only downloaded when the take gets near it, small textures first', async ({ page }) => {
+  const files = watch3d(page);
+  await page.goto('/');
+  await ready(page, 'pitch');
+  expect(files.some((f) => f.startsWith('desk/') || f.startsWith('walk/') || f.startsWith('dawn/'))).toBe(false);
+  const first = files.findIndex((f) => f.endsWith('.low.webp'));
+  const full = files.findIndex((f) => f.endsWith('.webp') && !f.endsWith('.low.webp'));
+  expect(first).toBeGreaterThanOrEqual(0);
+  expect(full === -1 || first < full).toBe(true);
+});
+
+test('reduced motion keeps the still pictures and downloads no 3D', async ({ page }) => {
+  const files = watch3d(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await goToBar(page);
+  await goTo(page, 'bar');
   await page.waitForLoadState('networkidle');
-  await expect(page.locator('.hour-art img')).toBeVisible();
+  await expect(page.locator('#bar .hour-art img')).toBeVisible();
   await expect(page.locator('canvas')).toHaveCount(0);
   expect(files).toEqual([]);
 });
 
-test('without WebGL the still picture stays', async ({ page }) => {
+test('without WebGL the still pictures stay', async ({ page }) => {
   await page.addInitScript(() => {
     const real = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
@@ -198,21 +222,19 @@ test('without WebGL the still picture stays', async ({ page }) => {
     } as typeof real;
   });
   await page.goto('/');
-  await goToBar(page);
   await page.waitForLoadState('networkidle');
-  await expect(page.locator('.hour-art img')).toBeVisible();
+  await expect(page.locator('#pitch .hour-art img')).toBeVisible();
   await expect(page.locator('canvas')).toHaveCount(0);
 });
 
-test('if the 3D files fail to load the still picture stays, with no crash', async ({ page }) => {
+test('if the 3D files fail to load the still pictures stay, with no crash', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.route('**/night/3d/**', (r) => r.abort());
   await page.goto('/');
-  await goToBar(page);
   await page.waitForLoadState('networkidle');
   await expect(page.locator('canvas')).toHaveCount(0);
-  await expect(page.locator('.hour-art img')).toBeVisible();
+  await expect(page.locator('#pitch .hour-art img')).toBeVisible();
   await expect(page.getByRole('heading', { level: 2 })).toHaveText(HOURS);
   expect(errors).toEqual([]);
 });
@@ -227,58 +249,49 @@ test('the 3D code and files stay off the facts page', async ({ page }) => {
   expect(heavy).toEqual([]);
 });
 
-for (const layout of ['wide', 'phone']) {
-  test(`the ${layout} 3D bar is light enough for a phone connection`, () => {
-    const dir = `public/night/3d/${layout}`;
-    const bytes = readdirSync(dir).map((f) => statSync(`${dir}/${f}`).size);
-    expect(bytes.reduce((a, b) => a + b, 0)).toBeLessThan(8 * 1024 * 1024);
-  });
-}
-
-for (const layout of ['wide', 'phone']) {
-  test(`every part of the ${layout} 3D bar is named so the page can give it its texture`, () => {
-    const glb = readFileSync(`public/night/3d/${layout}/bar.glb`);
-    const json = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString('utf8')) as { materials: { name: string }[] };
-    expect(json.materials.map((m) => m.name).sort()).toEqual(['bottles', 'bulbs', 'counter', 'props', 'room', 'strips']);
-  });
-}
-
-const barReady = (page: Page) => expect(page.locator('.hour-stage[data-ready]')).toBeAttached({ timeout: 20_000 });
-
-test('coming back to the night draws the 3D bar again, once', async ({ page }) => {
+test('coming back to the night draws it again, once', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
-  await goToBar(page);
-  await barReady(page);
+  await ready(page, 'pitch');
   await page.getByRole('link', { name: 'Skip to the facts' }).click();
   await expect(page).toHaveURL(/\/facts\/$/);
   await page.goBack();
   await expect(page.getByRole('heading', { level: 2 })).toHaveText(HOURS);
-  await goToBar(page);
-  await barReady(page);
-  await expect(stage(page)).toHaveCount(1);
+  await ready(page, 'pitch');
+  await expect(world(page)).toHaveCount(1);
   expect(errors).toEqual([]);
 });
 
-test('a lost graphics context leaves the still picture', async ({ page }) => {
+test('a lost graphics context leaves the still pictures', async ({ page }) => {
   await page.goto('/');
-  await goToBar(page);
-  await barReady(page);
-  await stage(page).evaluate((c: HTMLCanvasElement) => c.getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext());
+  await ready(page, 'pitch');
+  await world(page).evaluate((c: HTMLCanvasElement) => c.getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext());
   await expect(page.locator('canvas')).toHaveCount(0);
-  await expect(page.locator('.hour-art img')).toBeVisible();
+  await expect(page.locator('#pitch .hour-art img')).toBeVisible();
 });
 
-test('turning the phone changes the 3D bar to the matching framing, like the picture', async ({ page }) => {
-  const layouts: string[] = [];
-  page.on('request', (r) => r.url().endsWith('/bar.glb') && layouts.push(new URL(r.url()).pathname.split('/')[3]!));
+test('turning the phone changes the 3D to the matching framing, like the pictures', async ({ page }) => {
+  const files = watch3d(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  await goToBar(page);
-  await barReady(page);
+  await ready(page, 'pitch');
   await page.setViewportSize({ width: 844, height: 390 });
-  await goToBar(page);
-  await expect.poll(() => layouts).toEqual(['phone', 'wide']);
-  await barReady(page);
+  await expect.poll(() => files.includes('pitch/wide/mesh.bin')).toBe(true);
+  await ready(page, 'pitch');
 });
+
+for (const layout of ['wide', 'phone'] as const) {
+  for (const set of SETS) {
+    test(`the ${layout} 3D ${set} is complete and light enough`, () => {
+      const dir = `public/night/3d/${set}/${layout}`;
+      const meta = JSON.parse(readFileSync(`${dir}/meta.json`, 'utf8')) as { groups: string[] };
+      const files = readdirSync(dir).sort();
+      expect(files).toEqual(['mesh.bin', 'meta.json', ...meta.groups.flatMap((g) => [`${g}.low.webp`, `${g}.webp`])].sort());
+      const size = (names: string[]) => names.reduce((total, f) => total + statSync(`${dir}/${f}`).size, 0);
+      expect(size(files)).toBeLessThan((layout === 'phone' ? 2 : 4) * 1024 * 1024);
+      // What the first 3D frame needs: about three seconds on a slow phone connection, with the code.
+      if (layout === 'phone') expect(size(files.filter((f) => !f.endsWith('.webp') || f.endsWith('.low.webp')))).toBeLessThan(450 * 1024);
+    });
+  }
+}
