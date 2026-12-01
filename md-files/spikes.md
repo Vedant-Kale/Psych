@@ -34,7 +34,8 @@ Stand-ins: procedural gradient lightmaps and a code spline replace the Blender b
 | Check | Result |
 |---|---|
 | Scroll and clock drive one `progress`, never conflict | Verified on desktop: scroll set 0.800, then a clock drag set 0.753; scene followed both |
-| Phone avg / worst fps during the blend | |
+| Phone avg / worst fps during the blend | iPhone 15, 2026-12-01: 60.1 / 60 (go: ≥ 30) |
+| Swipe and clock conflict on the phone | not yet answered |
 
 ## S4 — ink-to-real dissolve (#6)
 
@@ -42,8 +43,9 @@ Inverted-hull outline + screen-space tone hatching + fresnel edges on paper, dis
 
 | Check | Result |
 |---|---|
-| Reads as "drawing becomes real" (owner) | |
-| Phone avg / worst fps | |
+| Reads as "drawing becomes real" (owner) | Yes, 2026-12-01, but "the edges are not good" |
+| Edges after that feedback | MSAA 4×, rounded bottle profile, anti-aliased hatching and dissolve, even-width outline, glow only above full brightness. Owner re-check pending |
+| Phone avg / worst fps | iPhone 15, 2026-12-01: 60.1 / 60, measured before the edge changes; re-measure |
 
 ## Desktop baseline (headless Chromium, Apple M4, 1024×768, dpr 1, no scan)
 
