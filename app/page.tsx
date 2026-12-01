@@ -21,6 +21,17 @@ function Story({ slug }: { slug: string }) {
   );
 }
 
+/** The rendered scene behind the 21:00 words (assets/blender/bar.py). Decorative: the words say what it shows. */
+function BarStill() {
+  return (
+    <picture className="hour-art">
+      <source media="(orientation: portrait)" srcSet="/night/bar-phone.webp" width={780} height={1688} />
+      {/* eslint-disable-next-line @next/next/no-img-element -- static export: there is no image optimiser to use */}
+      <img src="/night/bar-wide.webp" alt="" width={1920} height={1080} loading="lazy" decoding="async" />
+    </picture>
+  );
+}
+
 export default function Home() {
   const projects = allProjects();
   const work = [
@@ -75,6 +86,7 @@ export default function Home() {
       </header>
       {hours.map((h) => (
         <section key={h.id} id={h.id} className={`hour hour-${h.id}`} aria-labelledby={`${h.id}-title`}>
+          {h.id === 'bar' && <BarStill />}
           <div className="hour-words">
             <h2 id={`${h.id}-title`}>
               <span className="hour-time">{h.time}</span> <span className="hour-name">{h.title}</span>
