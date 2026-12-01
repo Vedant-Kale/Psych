@@ -124,3 +124,27 @@ test('coming back to the night from another page brings it and its clock back', 
   await expect(clock(page)).toHaveAttribute('aria-valuetext', 'Dawn, The horizon');
   expect(errors).toEqual([]);
 });
+
+for (const [screen, size, file] of [
+  ['a wide screen', { width: 1280, height: 720 }, 'bar-wide.webp'],
+  ['a phone', { width: 390, height: 844 }, 'bar-phone.webp'],
+] as const) {
+  test(`the 21:00 hour shows the rendered bar on ${screen}`, async ({ page, request }) => {
+    await page.setViewportSize(size);
+    await page.goto('/');
+    const image = page.getByRole('region', { name: HOURS[1]! }).locator('img');
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+    const src = await image.evaluate((i: HTMLImageElement) => i.currentSrc);
+    expect(src).toContain(`/night/${file}`);
+    // Decorative: the hour's words already say what the scene is.
+    await expect(image).toHaveAttribute('alt', '');
+    expect((await (await request.get(src)).body()).byteLength).toBeLessThan(250 * 1024);
+  });
+}
+
+test('the credits name the free assets and the tool the bar was made with', async ({ page }) => {
+  await page.goto('/influences/');
+  await expect(page.getByRole('link', { name: 'Poly Haven' })).toHaveAttribute('href', 'https://polyhaven.com');
+  await expect(page.getByRole('link', { name: 'Blender' })).toBeVisible();
+});

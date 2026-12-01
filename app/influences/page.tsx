@@ -28,6 +28,17 @@ export default function InfluencesPage() {
           </li>
         ))}
       </ul>
+      <h2>Pictures</h2>
+      <ul className="list">
+        <li>
+          <a href="https://www.blender.org">Blender</a> <span className="meta">· GPL</span>
+          <p>Builds and renders the 21:00 bar; it is a computer-made scene, not a photograph of a real venue</p>
+        </li>
+        <li>
+          <a href="https://polyhaven.com">Poly Haven</a> <span className="meta">· CC0</span>
+          <p>The wood and brick textures, the wine bottles and the room light used in that scene</p>
+        </li>
+      </ul>
       <h2>Ideas</h2>
       <p>Borrowed ideas are credited here as each one lands in the site.</p>
     </main>

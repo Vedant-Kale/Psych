@@ -1,6 +1,8 @@
 """The 21:00 bar: built, lit and rendered headless. Metres, Z up; the visitor sits at -Y looking along +Y.
 
-Run: Blender -b --factory-startup --python assets/blender/bar.py -- --out bar.png --width 1600 --height 900 --samples 256
+The two still frames on the home page (a phone framing is chosen whenever the image is taller than wide):
+  Blender -b --factory-startup --python assets/blender/bar.py -- --out public/night/bar-wide.webp --width 1920 --height 1080
+  Blender -b --factory-startup --python assets/blender/bar.py -- --out public/night/bar-phone.webp --width 780 --height 1688
 Needs the files from assets/fetch.py.
 """
 
@@ -315,6 +317,9 @@ scene.render.resolution_x, scene.render.resolution_y = args.width, args.height
 scene.view_settings.view_transform = "AgX"
 scene.view_settings.look = "AgX - Medium High Contrast"
 scene.view_settings.exposure = 0.35
+if args.out.endswith(".webp"):
+    scene.render.image_settings.file_format = "WEBP"
+    scene.render.image_settings.quality = 82
 scene.render.filepath = str(pathlib.Path(args.out).resolve())
 bpy.ops.render.render(write_still=True)
 print("rendered", scene.render.filepath)
