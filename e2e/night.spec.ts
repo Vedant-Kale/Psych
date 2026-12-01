@@ -111,3 +111,16 @@ test('with reduced motion a jump between hours is a crossfade', async ({ page })
   await expect.poll(() => page.evaluate(() => (window as unknown as { faded: boolean }).faded)).toBe(true);
   await expect.poll(() => topOf(page, 'dawn')).toBeCloseTo(0, -1);
 });
+
+test('coming back to the night from another page brings it and its clock back', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.getByRole('link', { name: 'Skip to the facts' }).click();
+  await expect(page).toHaveURL(/\/facts\/$/);
+  await page.goBack();
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(HOURS);
+  await clock(page).press('End');
+  await expect(clock(page)).toHaveAttribute('aria-valuetext', 'Dawn, The horizon');
+  expect(errors).toEqual([]);
+});

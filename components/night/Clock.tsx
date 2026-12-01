@@ -10,8 +10,17 @@ const notify = () => listeners.forEach((l) => l());
 /** Where the clock asked to go while a crossfade has not scrolled there yet. */
 let target: number | null = null;
 
-const tops = () => hours.map((h) => document.getElementById(h.id)!.getBoundingClientRect().top + window.scrollY);
-const read = () => target ?? snap(progressFromScroll(window.scrollY, tops()));
+/** Null while the hours are not in the document: React reads the clock before a returning page is on screen. */
+function tops() {
+  const sections = hours.map((h) => document.getElementById(h.id));
+  if (!sections.every((s) => s !== null)) return null;
+  return sections.map((s) => s.getBoundingClientRect().top + window.scrollY);
+}
+function read() {
+  if (target !== null) return target;
+  const at = tops();
+  return at && snap(progressFromScroll(window.scrollY, at));
+}
 const hourOf = (minutes: number) => clockAt(minutes / NIGHT_MINUTES).index;
 
 function subscribe(listener: () => void) {
@@ -27,14 +36,15 @@ function subscribe(listener: () => void) {
 
 function move() {
   if (target === null) return;
-  window.scrollTo(0, scrollFromProgress(target / NIGHT_MINUTES, tops()));
+  const at = tops(); // gone if the visitor left the page during a crossfade
+  if (at) window.scrollTo(0, scrollFromProgress(target / NIGHT_MINUTES, at));
   target = null;
   notify();
 }
 
 /** Jumps the page to a time. Crossing into another hour crossfades; there is never a sliding move. */
 function go(minutes: number) {
-  const from = hourOf(read());
+  const from = hourOf(read() ?? minutes);
   const waiting = target !== null;
   target = minutes;
   notify();
