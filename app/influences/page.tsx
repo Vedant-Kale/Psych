@@ -12,6 +12,9 @@ const libraries = [
   { name: 'Hono', url: 'https://hono.dev', licence: 'MIT', use: 'Routes the /api Worker' },
   { name: 'Zod', url: 'https://zod.dev', licence: 'MIT', use: 'Checks every piece of content before it ships' },
   { name: 'Content Collections', url: 'https://content-collections.dev', licence: 'MIT', use: 'Loads posts and projects from markdown' },
+  { name: 'three.js', url: 'https://threejs.org', licence: 'MIT', use: 'Draws the 3D bar' },
+  { name: 'React Three Fiber', url: 'https://github.com/pmndrs/react-three-fiber', licence: 'MIT', use: 'Connects three.js to React, with its postprocessing bindings' },
+  { name: 'postprocessing', url: 'https://github.com/pmndrs/postprocessing', licence: 'Zlib', use: 'The glow around the lamps and the darkened edges' },
 ];
 
 export default function InfluencesPage() {

@@ -19,11 +19,15 @@ CACHE = pathlib.Path(__file__).resolve().parents[1] / "cache"
 TOP = 1.08  # counter height
 
 args = argparse.ArgumentParser()
-args.add_argument("--out", required=True)
+args.add_argument("--out", help="render one picture to this file")
+args.add_argument("--export", help="instead of a picture, bake the light and write the 3D files to this folder")
+args.add_argument("--atlas", type=int, default=2048, help="largest baked texture, in pixels")
 args.add_argument("--width", type=int, default=1600)
 args.add_argument("--height", type=int, default=900)
 args.add_argument("--samples", type=int, default=256)
 args = args.parse_args(sys.argv[sys.argv.index("--") + 1 :])
+if not args.out and not args.export:
+    raise SystemExit("give --out or --export")
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -182,22 +186,30 @@ def coupe(at, liquid):
     lathe("coupe-drink", [(0, 0.0888), (0.0082, 0.0898), (0.0338, 0.1008), (0.0452, 0.116), (0, 0.116)], at, liquid)
 
 
+# The back shelves are small on screen: fewer sides when the geometry has to be downloaded.
+SHELF_SEGMENTS = 20 if args.export else 64
+
+
 def decanter(at, liquid, radius, height):
     r, h = radius, height
-    lathe("decanter", [(0, 0), (r, 0), (r * 1.04, 0.012), (r * 1.04, h * 0.55), (r * 0.42, h * 0.7), (r * 0.36, h * 0.93), (r * 0.46, h * 0.95), (r * 0.46, h), (r * 0.3, h), (r * 0.27, h * 0.71), (r * 0.96, h * 0.54), (r * 0.96, 0.016), (0, 0.016)], at, glass, 64)
+    lathe("decanter", [(0, 0), (r, 0), (r * 1.04, 0.012), (r * 1.04, h * 0.55), (r * 0.42, h * 0.7), (r * 0.36, h * 0.93), (r * 0.46, h * 0.95), (r * 0.46, h), (r * 0.3, h), (r * 0.27, h * 0.71), (r * 0.96, h * 0.54), (r * 0.96, 0.016), (0, 0.016)], at, glass, SHELF_SEGMENTS)
     fill = h * random.uniform(0.2, 0.5)
-    lathe("liquor", [(0, 0.0158), (r * 0.962, 0.0158), (r * 0.962, fill), (0, fill)], at, liquid, 64)
-    lathe("stopper", [(0, h), (r * 0.34, h), (r * 0.4, h + 0.025), (0, h + 0.035)], at, brass if random.random() < 0.4 else glass, 48)
+    lathe("liquor", [(0, 0.0158), (r * 0.962, 0.0158), (r * 0.962, fill), (0, fill)], at, liquid, SHELF_SEGMENTS)
+    lathe("stopper", [(0, h), (r * 0.34, h), (r * 0.4, h + 0.025), (0, h + 0.035)], at, brass if random.random() < 0.4 else glass, SHELF_SEGMENTS)
 
 
 # Counter: a thick polished top with a rounded nose, panelled front, brass foot and edge rails.
-box("counter-top", (4.6, 0.68, 0.07), (0, 0, TOP - 0.035), counter_wood, bevel=0.022)
-box("counter-body", (4.5, 0.5, TOP - 0.1), (0, 0.02, (TOP - 0.1) / 2), panel_wood)
-rod("edge-rail", (-2.3, -0.365, TOP - 0.062), (2.3, -0.365, TOP - 0.062), 0.011, brass)
+# Off screen is not worth downloading: the exported counter and wall stop just past what the camera can see.
+WIDTH = (1.9 if portrait else 3.4) if args.export else 4.6
+WALL = (2.9 if portrait else 4.4) if args.export else 7
+
+box("counter-top", (WIDTH, 0.68, 0.07), (0, 0, TOP - 0.035), counter_wood, bevel=0.022)
+box("counter-body", (WIDTH - 0.1, 0.5, TOP - 0.1), (0, 0.02, (TOP - 0.1) / 2), panel_wood)
+rod("edge-rail", (-WIDTH / 2, -0.365, TOP - 0.062), (WIDTH / 2, -0.365, TOP - 0.062), 0.011, brass)
 box("floor", (9, 7, 0.1), (0, 0.6, -0.05), panel_wood, bevel=0)
 
 # Back wall, back counter and three lit shelves.
-box("wall", (7, 0.2, 3.4), (0, 2.02, 1.7), brick, bevel=0)
+box("wall", (WALL, 0.2, 3.4), (0, 2.02, 1.7), brick, bevel=0)
 box("back-counter", (3.7, 0.42, 0.92), (0, 1.7, 0.46), panel_wood)
 box("back-top", (3.76, 0.46, 0.045), (0, 1.68, 0.94), counter_wood, bevel=0.012)
 SHELVES = [1.28, 1.68, 2.08]
@@ -240,7 +252,7 @@ for level, z in enumerate([0.962, *[s + 0.0175 for s in SHELVES]]):
 tumbler((0.16, -0.12, TOP), amber, 0.04)
 coupe((-0.2, 0.14, TOP) if portrait else (-0.52, 0.12, TOP), garnet)
 lathe("shaker", [(0, 0), (0.033, 0), (0.036, 0.006), (0.047, 0.13), (0.045, 0.138), (0.041, 0.145), (0.031, 0.19), (0.019, 0.2), (0.018, 0.225), (0.014, 0.23), (0, 0.232)], (0.3, 0.2, TOP) if portrait else (0.55, 0.14, TOP), steel)
-lathe("jigger", [(0, 0.052), (0.004, 0.05), (0.024, 0.094), (0.0225, 0.095), (0.003, 0.055), (0.0045, 0.045), (0.019, 0.001), (0.017, 0), (0.003, 0.04), (0, 0.042)], (0.36, -0.14, TOP) if portrait else (0.7, -0.02, TOP), brass)
+lathe("jigger", [(0, 0.04), (0.003, 0.039), (0.017, 0), (0.019, 0.001), (0.0045, 0.045), (0.004, 0.05), (0.024, 0.094), (0.0225, 0.095), (0.003, 0.055), (0, 0.054)], (0.36, -0.14, TOP) if portrait else (0.7, -0.02, TOP), brass)
 box("mat", (0.34, 0.2, 0.008), (0.34 if portrait else 0.58, 0.18 if portrait else 0.12, TOP + 0.001), rubber, bevel=0.003)
 
 # Three brass pendant lamps over the counter.
@@ -317,6 +329,13 @@ scene.render.resolution_x, scene.render.resolution_y = args.width, args.height
 scene.view_settings.view_transform = "AgX"
 scene.view_settings.look = "AgX - Medium High Contrast"
 scene.view_settings.exposure = 0.35
+if args.export:
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    import export
+
+    export.run(scene, cam, pathlib.Path(args.export).resolve(), args.atlas, (args.width, args.height))
+    raise SystemExit(0)
+
 if args.out.endswith(".webp"):
     scene.render.image_settings.file_format = "WEBP"
     scene.render.image_settings.quality = 82

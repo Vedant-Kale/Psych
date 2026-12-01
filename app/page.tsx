@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Clock } from '@/components/night/Clock';
+import { Stage } from '@/components/night/Stage';
 import { StatusBadge } from '@/components/StatusBadge';
 import { allProjects, allRoadmap, postBySlug } from '@/lib/content';
 import { projectStatuses } from '@/lib/content/schema';
@@ -21,14 +22,19 @@ function Story({ slug }: { slug: string }) {
   );
 }
 
-/** The rendered scene behind the 21:00 words (assets/blender/bar.py). Decorative: the words say what it shows. */
-function BarStill() {
+/**
+ * The scene behind the 21:00 words (assets/blender/bar.py): a rendered picture, with the same bar in 3D laid over it
+ * when the visitor's device can show it. Decorative: the words say what it shows.
+ */
+function BarArt() {
   return (
-    <picture className="hour-art">
-      <source media="(orientation: portrait)" srcSet="/night/bar-phone.webp" width={780} height={1688} />
-      {/* eslint-disable-next-line @next/next/no-img-element -- static export: there is no image optimiser to use */}
-      <img src="/night/bar-wide.webp" alt="" width={1920} height={1080} loading="lazy" decoding="async" />
-    </picture>
+    <div className="hour-art">
+      <picture>
+        <source media="(orientation: portrait)" srcSet="/night/bar-phone.webp" width={780} height={1688} />
+        <img src="/night/bar-wide.webp" alt="" width={1920} height={1080} loading="lazy" decoding="async" />
+      </picture>
+      <Stage />
+    </div>
   );
 }
 
@@ -86,7 +92,7 @@ export default function Home() {
       </header>
       {hours.map((h) => (
         <section key={h.id} id={h.id} className={`hour hour-${h.id}`} aria-labelledby={`${h.id}-title`}>
-          {h.id === 'bar' && <BarStill />}
+          {h.id === 'bar' && <BarArt />}
           <div className="hour-words">
             <h2 id={`${h.id}-title`}>
               <span className="hour-time">{h.time}</span> <span className="hour-name">{h.title}</span>

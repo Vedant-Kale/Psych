@@ -59,8 +59,13 @@ html:has(.night) { scroll-padding-block: 4.5rem 5rem; }
 /* 21:00: the rendered bar fills the first screen of the hour and fades into the dark behind the words. */
 .hour-bar { position: relative; padding-top: 68svh; }
 @media (orientation: landscape) { .hour-bar { padding-top: 56svh; } }
-.hour-art { position: absolute; inset: 0 0 auto; height: 100svh; }
-.hour-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; mask-image: linear-gradient(#000 72%, transparent); }
+.hour-art { position: absolute; inset: 0 0 auto; height: 100svh; mask-image: linear-gradient(#000 72%, transparent); }
+.hour-art picture { display: block; height: 100%; }
+.hour-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+/* The 3D bar fades in over the picture once it can draw; it never takes a tap or a scroll. */
+.hour-stage { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.9s ease; }
+.hour-stage[data-ready] { opacity: 1; }
+@media print { .hour-stage { display: none; } }
 .hour-bar .hour-words { position: relative; }
 /* 01:00: one lit screen in a dark room. */
 .hour-desk {
