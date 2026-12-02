@@ -11,14 +11,14 @@ export const FLOOR_Y = 3.8;
 const CEIL = 7.05;
 const DESK_TOP = FLOOR_Y + 0.76;
 const LAPTOP: V3 = [160.3, DESK_TOP, -45.15];
-const CHAIR: V3 = [161.2, FLOOR_Y, -44.15];
-const CHAIR_YAW = -0.4;
+const CHAIR: V3 = [160.8, FLOOR_Y, -44.25];
+const CHAIR_YAW = -0.35;
 /** Where the apron's neck strap sits on the chair back, in the chair's own frame. */
 const APRON_ON_CHAIR: V3 = [0, 0.99, 0.285];
 
 /** The opener and armband lie either side of the keyboard. */
-const OPENER: V3 = [LAPTOP[0] + 0.27, DESK_TOP, -44.93];
-export const ARMBAND_ON_DESK: V3 = [LAPTOP[0] - 0.3, DESK_TOP, -44.95];
+const OPENER: V3 = [LAPTOP[0] + 0.21, DESK_TOP, -44.78];
+export const ARMBAND_ON_DESK: V3 = [LAPTOP[0] - 0.22, DESK_TOP, -44.76];
 /** The desk lamp's shade, and where its light sits. */
 export const LAMP_LIGHT: V3 = [158.92, DESK_TOP + 0.43, -45.2];
 
@@ -44,8 +44,8 @@ const room: Item[] = [
   b(X0 - 0.2, X1 + 0.2, FY, FY + 0.16, BACK, BACK + 0.03, '#241a14'), // skirting
   b(X0 - 0.2, X1 + 0.2, CEIL - 0.35, CEIL - 0.3, BACK, BACK + 0.04, '#2a1b14'), // picture rail
   // The window wall at the far west end of the open side: a sill wall, a wall above, and a frame between.
-  b(X0 - 0.2, X0, FY, FY + 0.95, BACK - 0.2, -43.6, '#5a4640'),
-  b(X0 - 0.2, X0, 6.4, CEIL, BACK - 0.2, -43.6, '#5a4640'),
+  b(X0 - 0.2, X0, FY, FY + 0.95, BACK - 0.2, -44.7, '#5a4640'),
+  b(X0 - 0.2, X0, 6.4, CEIL, BACK - 0.2, -44.7, '#5a4640'),
   b(X0 - 0.2, X0, FY + 0.95, 6.4, BACK - 0.2, BACK, '#5a4640'),
   b(X1, X1 + 0.2, FY, CEIL, BACK - 0.2, FRONT + 0.2, '#5a4640'), // east wall
   // The east bay: a day bed under a framed print, and a floor lamp
@@ -84,7 +84,7 @@ const room: Item[] = [
   b(160.96, 162.44, 5.9, 5.94, BACK, BACK + 0.05, '#241a14'),
   b(160.96, 160.99, 5.0, 5.9, BACK, BACK + 0.05, '#241a14'),
   b(162.41, 162.44, 5.0, 5.9, BACK, BACK + 0.05, '#241a14'),
-  // Chair seat (in world space; see `chair` below for the rest)
+  // Chair seat (in world space; the rest of the chair is built below from the same frame)
   // The tall book case at the east end of the back wall
   ...[0.55, 1.0, 1.45, 1.9].map((y) => b(163.3, 165.5, FY + y, FY + y + 0.035, BACK, BACK + 0.46, '#47301c')),
   b(163.3, 165.5, FY + 2.3, FY + 2.34, BACK, BACK + 0.47, '#47301c'),
@@ -92,11 +92,11 @@ const room: Item[] = [
   b(165.46, 165.5, FY, FY + 2.34, BACK, BACK + 0.47, '#47301c'),
   b(163.34, 165.46, FY, FY + 2.3, BACK, BACK + 0.02, '#17100b'), // back board
   // Window frame: jambs, sill, head, mullions and a transom, in dark steel
-  ...[BACK + 0.05, -43.66].map((z) => b(X0 - 0.06, X0 + 0.04, FY + 0.95, 6.4, z - 0.05, z + 0.05, '#171a1c')),
-  b(X0 - 0.07, X0 + 0.12, FY + 0.9, FY + 0.95, BACK, -43.6, '#26292c'), // sill
-  b(X0 - 0.06, X0 + 0.04, 6.35, 6.4, BACK, -43.6, '#171a1c'),
-  b(X0 - 0.05, X0 + 0.03, FY + 0.95, 6.4, -44.85 - 0.025, -44.85 + 0.025, '#171a1c'), // mullion
-  b(X0 - 0.05, X0 + 0.03, 5.5, 5.54, BACK, -43.6, '#171a1c'), // transom
+  ...[BACK + 0.05, -44.76].map((z) => b(X0 - 0.06, X0 + 0.04, FY + 0.95, 6.4, z - 0.05, z + 0.05, '#171a1c')),
+  b(X0 - 0.07, X0 + 0.12, FY + 0.9, FY + 0.95, BACK, -44.7, '#26292c'), // sill
+  b(X0 - 0.06, X0 + 0.04, 6.35, 6.4, BACK, -44.7, '#171a1c'),
+  b(X0 - 0.05, X0 + 0.03, FY + 0.95, 6.4, -45.35 - 0.025, -45.35 + 0.025, '#171a1c'), // mullion
+  b(X0 - 0.05, X0 + 0.03, 5.5, 5.54, BACK, -44.7, '#171a1c'), // transom
   // The chair, on its own frame
   ...(() => {
     const out: Item[] = [];
@@ -169,10 +169,10 @@ const bookMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.
 /* ------------------------------------ glass, shade ------------------------------------ */
 
 const panes: Item[] = [
-  b(X0 - 0.01, X0 + 0.01, FY + 0.97, 5.5, BACK + 0.1, -44.89),
-  b(X0 - 0.01, X0 + 0.01, FY + 0.97, 5.5, -44.81, -43.7),
-  b(X0 - 0.01, X0 + 0.01, 5.54, 6.35, BACK + 0.1, -44.89),
-  b(X0 - 0.01, X0 + 0.01, 5.54, 6.35, -44.81, -43.7),
+  b(X0 - 0.01, X0 + 0.01, FY + 0.97, 5.5, BACK + 0.1, -45.39),
+  b(X0 - 0.01, X0 + 0.01, FY + 0.97, 5.5, -45.31, -44.76),
+  b(X0 - 0.01, X0 + 0.01, 5.54, 6.35, BACK + 0.1, -45.39),
+  b(X0 - 0.01, X0 + 0.01, 5.54, 6.35, -45.31, -44.76),
 ];
 const shadeGeo = new THREE.CylinderGeometry(0.04, 0.11, 0.14, 20, 1, true);
 const shadeMat = new THREE.MeshStandardMaterial({ color: '#1f3a2c', roughness: 0.4, metalness: 0.5, side: THREE.DoubleSide });
@@ -195,7 +195,7 @@ export function Desk() {
       {/* The floor lamp lights the day bed and lets the loft glow from outside. It stays on. */}
       <pointLight position={[166.6, FY + 1.4, -45.0]} color="#ffc27a" intensity={5} distance={9} decay={2} />
       <KitBag position={[159.5, FLOOR_Y + 0.016, -43.9]} rotation={[0, 0.25, 0]} />
-      <Laptop position={LAPTOP} rotation={[0, 0, 0]} />
+      <Laptop position={LAPTOP} scale={1.25} />
       <BottleOpener position={OPENER} rotation={[0, 0.5, 0]} />
       <group position={CHAIR} rotation={[0, CHAIR_YAW, 0]}>
         <Apron position={APRON_ON_CHAIR} rotation={[0.08, 0, 0]} />

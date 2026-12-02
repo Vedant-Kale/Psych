@@ -184,7 +184,9 @@ function poolTexture() {
   grad.addColorStop(1, 'rgba(255,190,120,0)');
   g.fillStyle = grad;
   g.fillRect(0, 0, 128, 128);
-  return new THREE.CanvasTexture(c);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
 }
 const poolGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
 
@@ -195,7 +197,7 @@ const pools: Item[] = LAMPS.map(({ p, lit }) => ({ p: [p[0], 0.058, p[2]], s: li
 const heads: Item[] = LAMPS.map(({ p }) => ({ p: [p[0], 4.25 * LAMP_H, p[2]], s: [1, LAMP_H, 1] }));
 const cores: Item[] = LAMPS.map(({ p }) => ({ p: [p[0], 4.25 * LAMP_H, p[2]], s: [1, LAMP_H, 1] }));
 /** Lamp lights keep their intensity: lights are never toggled, since that recompiles every material. */
-export const LIT_LAMPS: V3[] = LAMPS.filter((l) => l.lit).map(({ p }) => [p[0], 4.0 * LAMP_H, p[2]]);
+const LIT_LAMPS: V3[] = LAMPS.filter((l) => l.lit).map(({ p }) => [p[0], 4.0 * LAMP_H, p[2]]);
 
 export function Lane() {
   const map = useMemo(poolTexture, []);
