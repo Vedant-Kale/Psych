@@ -5,6 +5,8 @@ import { useRef } from 'react';
 import * as THREE from 'three';
 import { NIGHT_MINUTES } from '@/lib/night/clock';
 import { WAYPOINTS, routeAt } from '@/lib/night/route';
+import { useEnvironment } from './kit';
+import { Apron, Armband, BottleOpener, CoffeeCup, Laptop } from './Objects';
 
 // Plain stand-ins for each place, so the camera's route can be felt before any art exists.
 const box = new THREE.BoxGeometry(1, 1, 1);
@@ -12,8 +14,6 @@ const grey = new THREE.MeshStandardMaterial({ color: '#8a8a8a', roughness: 1 });
 const room = new THREE.MeshStandardMaterial({ color: '#8a8a8a', roughness: 1, side: THREE.BackSide });
 const water = new THREE.MeshStandardMaterial({ color: '#1a2633', roughness: 1 });
 const glow = new THREE.MeshStandardMaterial({ color: '#222', emissive: '#ffd9a0', emissiveIntensity: 3 });
-const armband = new THREE.MeshStandardMaterial({ color: '#222', emissive: '#e8b04a', emissiveIntensity: 3 });
-const ring = new THREE.TorusGeometry(0.06, 0.015, 8, 16);
 
 type V3 = [number, number, number];
 type BoxProps = { at: V3; size: V3; material?: THREE.Material; rotate?: V3 };
@@ -54,6 +54,9 @@ const Bar = () => (
     {[88, 92].map((x) => (
       <Block key={x} at={[x, 2.8, -33]} size={[0.3, 0.3, 0.3]} material={glow} />
     ))}
+    {/* Stand-in placing: the real bar moves these into a detailed place later. */}
+    <Apron folded position={[89.5, 1.1, -32]} rotation={[0, 0.3, 0]} />
+    <BottleOpener position={[90.3, 1.1, -32]} rotation={[0, 0.5, 0]} />
   </>
 );
 
@@ -83,8 +86,7 @@ const Desk = () => (
     <Block at={[160, 7.05, -42]} size={[8, 0.1, 8]} />
     <Block at={[160, 5.4, -46]} size={[8, 3.2, 0.1]} />
     <Block at={[160, 4.4, -43.5]} size={[2.2, 0.08, 1]} />
-    <Block at={[160, 4.9, -43.9]} size={[0.6, 0.4, 0.02]} material={glow} rotate={[-0.2, 0, 0]} />
-    <Block at={[160, 4.46, -43.3]} size={[0.6, 0.02, 0.4]} />
+    <Laptop position={[160, 4.44, -43.4]} />
   </>
 );
 
@@ -93,6 +95,7 @@ const River = () => (
     <mesh geometry={box} material={water} position={[205, 0.05, 30]} scale={[60, 0.1, 60]} />
     <Block at={[205, 0.02, -6]} size={[60, 0.04, 5]} />
     <Block at={[205, 1, -3.4]} size={[60, 0.06, 0.06]} />
+    <CoffeeCup steam position={[205, 1.03, -3.4]} />
     {[190, 200, 210, 220].map((x) => (
       <Block key={x} at={[x, 0.5, -3.4]} size={[0.06, 1, 0.06]} />
     ))}
@@ -106,6 +109,7 @@ const Dawn = () => (
       return <Block key={i} at={[275 + (i % 5) * 16, h / 2, 70 + Math.floor(i / 5) * 30]} size={[12, h, 12]} />;
     })}
     <Block at={[250, 60, 80]} size={[14, 120, 14]} />
+    <CoffeeCup steam position={[300.4, 0, 120.2]} />
   </>
 );
 
@@ -128,9 +132,21 @@ const Lane = () => (
   </>
 );
 
+/** Where the armband rests: on a surface near the target, else on the ground below it. */
+const ARMBAND_AT: Partial<Record<(typeof WAYPOINTS)[number]['place'], V3>> = {
+  pitch: [0, 0.01, 0],
+  tram: [48, 0, -20.4],
+  street: [140, 0, -36],
+  dawn: [300, 0, 120],
+  bar: [89.9, 1.1, -32.25],
+  desk: [160.4, 4.44, -43.3],
+  river: [204.6, 0.04, -4.3],
+};
+
 const PLACES = { pitch: Pitch, tram: Tram, bar: Bar, street: Street, desk: Desk, river: River, dawn: Dawn };
 
 export function GreyBox() {
+  useEnvironment();
   const sky = useRef<THREE.HemisphereLight>(null);
   useFrame(({ scene }) => {
     if (sky.current && scene.background instanceof THREE.Color) sky.current.color.copy(scene.background);
@@ -147,7 +163,7 @@ export function GreyBox() {
             <Place />
             {/* Above what the camera looks at, not on the camera, so the near ground never glares. */}
             <pointLight position={[w.target[0], w.target[1] + 1.8, w.target[2]]} color="#ffd9a0" intensity={30} distance={25} decay={2} />
-            <mesh geometry={ring} material={armband} position={w.target} />
+            <Armband position={ARMBAND_AT[w.place] ?? [...w.target]} />
           </group>
         );
       })}
