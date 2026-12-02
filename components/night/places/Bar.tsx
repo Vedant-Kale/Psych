@@ -19,9 +19,9 @@ const TOP = 1.06; // counter top surface
 const BB0 = 85.2; // the back bar's span
 const BB1 = 92.6;
 /** The apron's hook on the back wall (the top of its neck strap). */
-export const HOOK: V3 = [93.4, 2.0, BACK];
+export const HOOK: V3 = [93.25, 2.0, BACK];
 const JARS: V3[] = [[95.6, TOP, CZ + 0.02], [97.8, TOP, CZ - 0.05]]; // candle jars, lit
-const SCONCES = [84.1, 94.2, 99.4]; // wall lights
+const SCONCES = [84.1, 93.25, 95.4, 99.4]; // wall lights; the one at 93.25 sits over the apron // wall lights
 const SHELF_Y = [1.05, 1.465, 1.915, 2.365]; // where each row of bottles stands
 
 const b = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, c?: string): Item => ({
@@ -79,15 +79,17 @@ const slats: Item[] = [
 const slatMat = new THREE.MeshStandardMaterial({ color: '#4a2c17', roughness: 0.45 });
 const oak: Item[] = [
   ...[1.43, 1.88, 2.33].map((y) => b(BB0 - 0.04, BB1 + 0.04, y, y + 0.03, BACK, BACK + 0.28)), // shelf boards
-  b(HOOK[0] - 0.3, HOOK[0] + 0.3, 1.05, 2.15, BACK, BACK + 0.012), // the board the apron hangs against
   b(X0, X1, 1.0, 1.05, BACK, BACK + 0.05), // chair rail
 ];
 // Two framed prints and two wall lights beside the hook board: brass frames, a dark mat, a band of colour.
-const prints: Item[] = [[94.75, 1.9, 0.5, 0.7], [95.65, 1.75, 0.45, 0.6], [97.4, 1.85, 0.8, 0.55], [98.5, 1.8, 0.4, 0.65]].flatMap(([x, y, w, h]): Item[] => [
+const prints: Item[] = [
+  b(HOOK[0] - 0.36, HOOK[0] + 0.36, 1.1, 2.18, BACK, BACK + 0.014, '#d9bd90'), // a pale board for the apron to hang against
+  b(HOOK[0] - 0.39, HOOK[0] + 0.39, 1.08, 2.2, BACK, BACK + 0.008, '#a88433'), // its brass edge
+  ...[[94.75, 1.9, 0.5, 0.7], [95.65, 1.75, 0.45, 0.6], [97.4, 1.85, 0.8, 0.55], [98.5, 1.8, 0.4, 0.65]].flatMap(([x, y, w, h]): Item[] => [
   b(x! - w! / 2, x! + w! / 2, y! - h! / 2, y! + h! / 2, BACK, BACK + 0.03, '#a88433'),
   b(x! - w! / 2 + 0.03, x! + w! / 2 - 0.03, y! - h! / 2 + 0.03, y! + h! / 2 - 0.03, BACK, BACK + 0.04, '#17120e'),
   b(x! - w! / 2 + 0.08, x! + w! / 2 - 0.08, y! - 0.03, y! + h! / 4, BACK, BACK + 0.045, y! > 1.8 ? '#7a2f24' : '#2d4a3a'),
-]);
+])];
 const printMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.7 });
 const brassBoxes: Item[] = [
   b(84.6, COUNTER_END, TOP, TOP + 0.003, CZ + 0.355, CZ + 0.385), // brass inlay along the guests' edge
@@ -102,7 +104,7 @@ const brassBars: Item[] = [
   ...[88.6, 91.8].flatMap((x): Item[] => [seg([x, H, -35], [x, 2.55, -35], 0.006), seg([x, 2.57, -35], [x, 2.62, -35], 0.03)]),
   // stools: pole and base
   ...STOOLS.flatMap((x): Item[] => [seg([x, 0.03, CZ + 0.95], [x, 0.7, CZ + 0.95], 0.02), { p: [x, 0.015, CZ + 0.95], s: [0.22, 0.03, 0.22] }]),
-  ...SCONCES.map((x) => seg([x, 2.0, BACK + 0.12], [x, 2.25, BACK + 0.12], 0.05)), // wall-light shades
+  ...SCONCES.map((x) => seg([x, 2.4, BACK + 0.12], [x, 2.65, BACK + 0.12], 0.05)), // wall-light shades
   // the apron's hook
   seg([HOOK[0], HOOK[1] - 0.013, BACK + 0.02], [HOOK[0], HOOK[1] - 0.013, BACK + 0.14], 0.009),
   seg([HOOK[0], HOOK[1] - 0.013, BACK + 0.14], [HOOK[0], HOOK[1] + 0.02, BACK + 0.15], 0.009),
@@ -127,7 +129,7 @@ const bottles = SHAPES.map(() => [] as Item[]);
 const labels: Item[] = [];
 {
   const r = rng(5);
-  SHEL: for (const y of SHELF_Y) {
+  for (const y of SHELF_Y) {
     for (let x = BB0 + 0.12; x < BB1 - 0.08; x += 0.23) {
       if (r() < 0.06) continue; // a gap where one has been taken down
       const k = Math.min(2, Math.floor(r() * 3));
@@ -136,7 +138,6 @@ const labels: Item[] = [];
       const p: V3 = [x + (r() - 0.5) * 0.03, y, BACK + 0.14 + (r() - 0.5) * 0.04];
       bottles[k]!.push({ p, s: [1, sy, 1], c: GLASS_TINTS[Math.floor(r() * GLASS_TINTS.length)] });
       labels.push({ p: [p[0], y + ((s.label[0]! + s.label[1]!) / 2) * sy, p[2]], s: [s.r * 1.02, (s.label[1]! - s.label[0]!) * sy, s.r * 1.02], c: LABELS[Math.floor(r() * LABELS.length)] });
-      if (labels.length > 400) break SHEL;
     }
   }
 }
@@ -157,13 +158,13 @@ const bulbMat = glowWarm.clone();
 bulbMat.emissiveIntensity = 6;
 const lamps = [88.6, 91.8];
 const domes: Item[] = lamps.map((x) => ({ p: [x, 2.28, -35], s: [0.2, 0.24, 0.2] }));
-const bulbs: Item[] = [...lamps.map((x): Item => ({ p: [x, 2.3, -35], s: [0.06, 0.06, 0.06] })), ...SCONCES.map((x): Item => ({ p: [x, 2.15, BACK + 0.12], s: [0.045, 0.06, 0.045] })), ...JARS.map((p): Item => ({ p: [p[0], p[1] + 0.03, p[2]], s: [0.012, 0.022, 0.012] }))];
+const bulbs: Item[] = [...lamps.map((x): Item => ({ p: [x, 2.3, -35], s: [0.06, 0.06, 0.06] })), ...SCONCES.map((x): Item => ({ p: [x, 2.55, BACK + 0.12], s: [0.045, 0.06, 0.045] })), ...JARS.map((p): Item => ({ p: [p[0], p[1] + 0.03, p[2]], s: [0.012, 0.022, 0.012] }))];
 
 /* ------------------------------------ glasses ------------------------------------ */
 
 const coupe = lathe([[0, 0], [0.04, 0], [0.04, 0.004], [0.006, 0.01], [0.004, 0.09], [0.012, 0.1], [0.05, 0.135], [0.054, 0.15], [0.052, 0.15], [0.048, 0.14], [0.012, 0.108], [0, 0.104]], 28);
 const rocks = lathe([[0, 0], [0.034, 0], [0.036, 0.004], [0.04, 0.085], [0.0385, 0.085], [0.0345, 0.016], [0, 0.014]], 28);
-const GLASS_AT = { coupe: [90.7, TOP, CZ - 0.04] as V3, rocks: [90.97, TOP, CZ + 0.1] as V3 };
+const GLASS_AT = { coupe: [92.35, TOP, CZ - 0.04] as V3, rocks: [92.62, TOP, CZ + 0.1] as V3 };
 const jar = lathe([[0, 0], [0.04, 0], [0.042, 0.003], [0.042, 0.07], [0.04, 0.07], [0.0395, 0.006], [0, 0.005]], 28);
 const glassesGeo = mergeGeometries([
   coupe.clone().applyMatrix4(at(...GLASS_AT.coupe)),
@@ -179,12 +180,12 @@ const drinks = mergeGeometries([
   paint(lathe([[0, 0.02], [0.0345, 0.02], [0.0365, 0.055], [0, 0.055]]).applyMatrix4(at(...GLASS_AT.rocks)), () => '#a8641c'),
 ])!;
 const drinkMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.15, vertexColors: true, side: THREE.DoubleSide });
-const hero = { opener: [90.2, TOP, CZ + 0.02] as V3 };
+const hero = { opener: [91.85, TOP, CZ + 0.02] as V3 };
 
 /* ------------------------------------ the apron on its hook ------------------------------------ */
 
-/** Where the armband sits tucked into the apron's pocket: its ring lies flat against the cloth, half out of the pocket. */
-export const ARMBAND_IN_POCKET = { position: [HOOK[0] + 0.01, HOOK[1] - 0.545, BACK + 0.095] as V3, rotation: [Math.PI / 2, 0, 0.12] as V3, scale: [1, 0.55, 1] as V3 };
+/** Where the armband sits tucked into the apron's pocket: leaning back into it, about half above the pocket's edge. */
+export const ARMBAND_IN_POCKET = { position: [HOOK[0] + 0.01, HOOK[1] - 0.56, BACK + 0.108] as V3, rotation: [0.55, 0, 0.12] as V3, scale: [1, 1, 1] as V3 };
 
 export function Bar() {
   return (

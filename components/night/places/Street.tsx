@@ -146,7 +146,7 @@ export function Street() {
       <Instances geometry={unitBox} material={glowWarm} items={lampHeads} />
       <group position={STEP} rotation={[0, BAG_YAW, 0]}>
         <KitBag position={[0, 0, 0]} />
-        <Apron folded position={[-0.26, 0.31, 0.02]} rotation={[0, 0.25, 0.2]} scale={[1, 1, 0.75]} />
+        <Apron folded position={[-0.2, 0.3, 0.1]} rotation={[0.6, 0.25, 0.25]} scale={[1, 1, 0.9]} />
       </group>
       {/* One lamp's light on the step; it stays on. */}
       <pointLight position={[129.4, 4.0, -38.9]} color="#ffd9a0" intensity={40} distance={14} decay={2} />
