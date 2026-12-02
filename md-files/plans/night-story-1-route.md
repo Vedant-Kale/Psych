@@ -69,7 +69,7 @@ Waypoints (metres; `at` is minutes after 18:00; the five hour stops match `hours
 | 330 | street | [130, 1.6, -30] | [140, 4, -36] | `#05060a` |
 | 420 | desk | [160, 5.4, -40] | [160, 4.9, -42] | `#05060a` |
 | 660 | river | [200, 1.6, -10] | [205, 1, -4] | `#2a3140` |
-| 780 | dawn | [240, 3, 20] | [300, 40, 120] | `#f0a060` |
+| 780 | dawn | [225, 6, 0] | [300, 40, 120] | `#f0a060` |
 
 - [ ] **Step 1: Write the failing tests** in `lib/night/route.test.ts`:
 

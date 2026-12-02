@@ -58,7 +58,8 @@ const Bar = () => (
 
 const Street = () => (
   <>
-    {[0, 1, 2, 3, 4].flatMap((i) =>
+    {/* Four blocks per side: a fifth stood where the desk is. */}
+    {[0, 1, 2, 3].flatMap((i) =>
       [-45, -18].map((z, row) => {
         const h = 9 + ((i * 7 + row * 3) % 5) * 3; // 3 to 5 storeys
         const x = 118 + i * 11;
@@ -76,7 +77,10 @@ const Street = () => (
 
 const Desk = () => (
   <>
-    <Block at={[160, 5.4, -42]} size={[8, 3.2, 8]} material={room} />
+    {/* An open loft: floor, ceiling and back wall only, so the take comes in from the street and leaves for the river through glass. */}
+    <Block at={[160, 3.75, -42]} size={[8, 0.1, 8]} />
+    <Block at={[160, 7.05, -42]} size={[8, 0.1, 8]} />
+    <Block at={[160, 5.4, -46]} size={[8, 3.2, 0.1]} />
     <Block at={[160, 4.4, -43.5]} size={[2.2, 0.08, 1]} />
     <Block at={[160, 4.9, -43.9]} size={[0.6, 0.4, 0.02]} material={glow} rotate={[-0.2, 0, 0]} />
     <Block at={[160, 4.46, -43.3]} size={[0.6, 0.02, 0.4]} />
@@ -100,7 +104,7 @@ const Dawn = () => (
       const h = 30 + ((i * 37) % 61);
       return <Block key={i} at={[275 + (i % 5) * 16, h / 2, 70 + Math.floor(i / 5) * 30]} size={[12, h, 12]} />;
     })}
-    <Block at={[255, 60, 45]} size={[14, 120, 14]} />
+    <Block at={[250, 60, 80]} size={[14, 120, 14]} />
   </>
 );
 
@@ -120,7 +124,8 @@ export function GreyBox() {
         return (
           <group key={w.place}>
             <Place />
-            <pointLight position={[w.eye[0], w.eye[1] + 1.5, w.eye[2]]} color="#ffd9a0" intensity={400} distance={60} decay={2} />
+            {/* Above what the camera looks at, not on the camera, so the near ground never glares. */}
+            <pointLight position={[w.target[0], w.target[1] + 1.8, w.target[2]]} color="#ffd9a0" intensity={30} distance={25} decay={2} />
             <mesh geometry={ring} material={armband} position={w.target} />
           </group>
         );

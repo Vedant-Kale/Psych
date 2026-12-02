@@ -19,7 +19,7 @@ export const WAYPOINTS: readonly Waypoint[] = [
   { at: 330, place: 'street', eye: [130, 1.6, -30], target: [140, 4, -36], sky: '#05060a' },
   { at: 420, place: 'desk', eye: [160, 5.4, -40], target: [160, 4.9, -42], sky: '#05060a' },
   { at: 660, place: 'river', eye: [200, 1.6, -10], target: [205, 1, -4], sky: '#2a3140' },
-  { at: 780, place: 'dawn', eye: [240, 3, 20], target: [300, 40, 120], sky: '#f0a060' },
+  { at: 780, place: 'dawn', eye: [225, 6, 0], target: [300, 40, 120], sky: '#f0a060' },
 ];
 
 const vec = (a: readonly [number, number, number]) => new THREE.Vector3(...a);
