@@ -6,14 +6,15 @@ import * as THREE from 'three';
 import { NIGHT_MINUTES } from '@/lib/night/clock';
 import { WAYPOINTS, routeAt } from '@/lib/night/route';
 import { useEnvironment } from './kit';
-import { Apron, Armband, BottleOpener, CoffeeCup, Laptop } from './Objects';
+import { Armband, CoffeeCup, Laptop } from './Objects';
+import { Bar, ARMBAND_IN_POCKET } from './places/Bar';
 import { ARMBAND_SPOT, Pitch } from './places/Pitch';
+import { ARMBAND_ON_STEP, Street } from './places/Street';
 import { Tram } from './places/Tram';
 
 // Plain stand-ins for each place, so the camera's route can be felt before any art exists.
 const box = new THREE.BoxGeometry(1, 1, 1);
 const grey = new THREE.MeshStandardMaterial({ color: '#8a8a8a', roughness: 1 });
-const room = new THREE.MeshStandardMaterial({ color: '#8a8a8a', roughness: 1, side: THREE.BackSide });
 const water = new THREE.MeshStandardMaterial({ color: '#1a2633', roughness: 1 });
 const glow = new THREE.MeshStandardMaterial({ color: '#222', emissive: '#ffd9a0', emissiveIntensity: 3 });
 
@@ -23,41 +24,6 @@ type BoxProps = { at: V3; size: V3; material?: THREE.Material; rotate?: V3 };
 function Block({ at, size, material = grey, rotate }: BoxProps) {
   return <mesh geometry={box} material={material} position={at} scale={size} rotation={rotate} />;
 }
-
-const Bar = () => (
-  <>
-    <Block at={[90, 2, -33]} size={[12, 4, 12]} material={room} />
-    <Block at={[90, 0.55, -32]} size={[5, 1.1, 0.7]} />
-    {[1.3, 1.8, 2.3].map((y) => (
-      <Block key={y} at={[90, y, -38.6]} size={[7, 0.06, 0.4]} />
-    ))}
-    {[88, 92].map((x) => (
-      <Block key={x} at={[x, 2.8, -33]} size={[0.3, 0.3, 0.3]} material={glow} />
-    ))}
-    {/* Stand-in placing: the real bar moves these into a detailed place later. */}
-    <Apron folded position={[89.5, 1.1, -32]} rotation={[0, 0.3, 0]} />
-    <BottleOpener position={[90.3, 1.1, -32]} rotation={[0, 0.5, 0]} />
-  </>
-);
-
-const Street = () => (
-  <>
-    {/* Four blocks per side: a fifth stood where the desk is. */}
-    {[0, 1, 2, 3].flatMap((i) =>
-      [-45, -18].map((z, row) => {
-        const h = 9 + ((i * 7 + row * 3) % 5) * 3; // 3 to 5 storeys
-        const x = 118 + i * 11;
-        const face = row === 0 ? z + 4.9 : z - 4.9;
-        return (
-          <group key={`${i}${row}`}>
-            <Block at={[x, h / 2, z]} size={[10, h, 10]} />
-            <Block at={[x, h * 0.55, face]} size={[8, h * 0.6, 0.2]} material={glow} />
-          </group>
-        );
-      }),
-    )}
-  </>
-);
 
 const Desk = () => (
   <>
@@ -116,12 +82,18 @@ const Lane = () => (
 const ARMBAND_AT: Partial<Record<(typeof WAYPOINTS)[number]['place'], V3>> = {
   pitch: ARMBAND_SPOT, // on the team bench
   tram: [31.3, 0.825, -17.85], // on the shelter seat
-  street: [140, 0, -36],
+  street: ARMBAND_ON_STEP,
   dawn: [300, 0, 120],
-  bar: [89.9, 1.1, -32.25],
+  bar: ARMBAND_IN_POCKET.position, // tucked in the apron's pocket
   desk: [160.4, 4.44, -43.3],
   river: [204.6, 0.04, -4.3],
 };
+
+/** Armbands that are not simply standing on their edge. */
+const ARMBAND_POSE: Partial<Record<(typeof WAYPOINTS)[number]['place'], { rotation: V3; scale: V3 }>> = { bar: ARMBAND_IN_POCKET };
+
+/** Where a waypoint's own light sits when above the target would be wrong (the street target is a metre from a wall). */
+const LIGHT_AT: Partial<Record<(typeof WAYPOINTS)[number]['place'], V3>> = { street: [131.6, 3.4, -37.6] };
 
 const PLACES = { pitch: Pitch, tram: Tram, bar: Bar, street: Street, desk: Desk, river: River, dawn: Dawn };
 
@@ -142,8 +114,8 @@ export function GreyBox() {
           <group key={w.place}>
             <Place />
             {/* Above what the camera looks at, not on the camera, so the near ground never glares. */}
-            <pointLight position={[w.target[0], w.target[1] + 1.8, w.target[2]]} color="#ffd9a0" intensity={30} distance={25} decay={2} />
-            <Armband position={ARMBAND_AT[w.place] ?? [...w.target]} />
+            <pointLight position={LIGHT_AT[w.place] ?? [w.target[0], w.target[1] + 1.8, w.target[2]]} color="#ffd9a0" intensity={30} distance={25} decay={2} />
+            <Armband position={ARMBAND_AT[w.place] ?? [...w.target]} {...ARMBAND_POSE[w.place]} />
           </group>
         );
       })}
