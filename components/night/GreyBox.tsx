@@ -7,6 +7,8 @@ import { NIGHT_MINUTES } from '@/lib/night/clock';
 import { WAYPOINTS, routeAt } from '@/lib/night/route';
 import { useEnvironment } from './kit';
 import { Apron, Armband, BottleOpener, CoffeeCup, Laptop } from './Objects';
+import { ARMBAND_SPOT, Pitch } from './places/Pitch';
+import { Tram } from './places/Tram';
 
 // Plain stand-ins for each place, so the camera's route can be felt before any art exists.
 const box = new THREE.BoxGeometry(1, 1, 1);
@@ -21,28 +23,6 @@ type BoxProps = { at: V3; size: V3; material?: THREE.Material; rotate?: V3 };
 function Block({ at, size, material = grey, rotate }: BoxProps) {
   return <mesh geometry={box} material={material} position={at} scale={size} rotation={rotate} />;
 }
-
-const Pitch = () => (
-  <>
-    <Block at={[0, 0.005, 0]} size={[40, 0.01, 60]} />
-    {([[-20, -30], [20, -30], [-20, 30], [20, 30]] as const).map(([x, z]) => (
-      <group key={`${x}${z}`}>
-        <Block at={[x, 6, z]} size={[0.4, 12, 0.4]} />
-        <Block at={[x, 12.2, z]} size={[2, 0.6, 1]} material={glow} />
-      </group>
-    ))}
-  </>
-);
-
-const Tram = () => (
-  <>
-    <Block at={[48, 2.6, -22]} size={[5, 0.15, 2]} />
-    <Block at={[45.7, 1.3, -22]} size={[0.15, 2.6, 1.8]} />
-    <Block at={[50.3, 1.3, -22]} size={[0.15, 2.6, 1.8]} />
-    <Block at={[50, 0.02, -18]} size={[50, 0.04, 0.1]} />
-    <Block at={[50, 0.02, -19.4]} size={[50, 0.04, 0.1]} />
-  </>
-);
 
 const Bar = () => (
   <>
@@ -134,8 +114,8 @@ const Lane = () => (
 
 /** Where the armband rests: on a surface near the target, else on the ground below it. */
 const ARMBAND_AT: Partial<Record<(typeof WAYPOINTS)[number]['place'], V3>> = {
-  pitch: [0, 0.01, 0],
-  tram: [48, 0, -20.4],
+  pitch: ARMBAND_SPOT, // on the team bench
+  tram: [31.3, 0.825, -17.85], // on the shelter seat
   street: [140, 0, -36],
   dawn: [300, 0, 120],
   bar: [89.9, 1.1, -32.25],
