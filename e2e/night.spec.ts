@@ -176,7 +176,8 @@ for (const [screen, size, layout] of [
     page.on('pageerror', (e) => errors.push(e.message));
     const files = watch3d(page);
     await page.setViewportSize(size);
-    await page.goto('/');
+    // Pinned, so a CI runner with no graphics card cannot step the 3D away mid-test.
+    await page.goto('/?tier=low');
     await ready(page, 'pitch');
     for (const [i, id] of ['pitch', 'bar', 'desk', 'coffee', 'dawn'].entries()) {
       await goTo(page, id);
@@ -302,7 +303,7 @@ test('?route: one grey-box take from pitch to dawn that is never dark', async ({
   const files = watch3d(page);
   page.on('pageerror', (e) => errors.push(e.message));
   await page.setViewportSize({ width: 1280, height: 720 });
-  await page.goto('/?route');
+  await page.goto('/?route&tier=low');
   await ready(page, 'pitch');
   const brightness = async () => {
     const png = (await world(page).screenshot()).toString('base64');
@@ -336,7 +337,7 @@ test('?route: one grey-box take from pitch to dawn that is never dark', async ({
 
 test('?route: turning the phone mid-route brings the 3D back in the same hour', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/?route');
+  await page.goto('/?route&tier=low');
   await goTo(page, 'bar');
   await ready(page, 'bar');
   await page.setViewportSize({ width: 844, height: 390 });

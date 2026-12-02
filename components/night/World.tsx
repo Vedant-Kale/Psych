@@ -33,7 +33,7 @@ function thisDevice() {
  */
 export function World() {
   const box = useRef<HTMLDivElement>(null);
-  const [view, setView] = useState<{ tier: Tier; layout: Layout; route: boolean } | null>(null);
+  const [view, setView] = useState<{ tier: Tier; pinned: boolean; layout: Layout; route: boolean } | null>(null);
   const [showing, setShowing] = useState<string | null>(null);
 
   useEffect(() => {
@@ -46,7 +46,13 @@ export function World() {
     };
     upright.addEventListener('change', turned);
     // After this frame, so the words and the first picture are painted before any 3D work starts.
-    const start = window.setTimeout(() => setView({ tier: chooseTier(thisDevice()), layout: layout(), route: new URLSearchParams(location.search).has('route') }), 0);
+    const start = window.setTimeout(() => {
+      const ask = new URLSearchParams(location.search);
+      // ?tier=low|medium|high pins the tier for testing on machines with no graphics card; it never steps down.
+      const pin = ask.get('tier');
+      const pinned = pin === 'high' || pin === 'medium' || pin === 'low' ? pin : null;
+      setView({ tier: pinned ?? chooseTier(thisDevice()), pinned: pinned !== null, layout: layout(), route: ask.has('route') });
+    }, 0);
     return () => {
       window.clearTimeout(start);
       upright.removeEventListener('change', turned);
@@ -61,7 +67,7 @@ export function World() {
   }, [on]);
 
   const stop = useCallback(() => setView((v) => v && { ...v, tier: 'still' }), []);
-  const onTier = useCallback((tier: Tier) => setView((v) => v && { ...v, tier }), []);
+  const onTier = useCallback((tier: Tier) => setView((v) => v && (v.pinned ? v : { ...v, tier })), []);
 
   return (
     <div ref={box} className="night-world" aria-hidden="true" data-ready={on ? showing : undefined}>
