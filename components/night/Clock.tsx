@@ -45,7 +45,8 @@ function go(minutes: number) {
   target = minutes;
   notify();
   if (waiting) return; // the crossfade in progress will scroll to the newest target
-  if (hourOf(minutes) === from || !document.startViewTransition) move();
+  // The ?route take flies between places, so it never cuts.
+  if (hourOf(minutes) === from || !document.startViewTransition || new URLSearchParams(location.search).has('route')) move();
   else document.startViewTransition(move).ready.catch(() => {}); // skipped when the next jump overtakes it
 }
 

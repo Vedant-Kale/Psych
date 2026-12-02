@@ -299,6 +299,7 @@ for (const layout of ['wide', 'phone'] as const) {
 test('?route: one grey-box take from pitch to dawn that is never dark', async ({ page }) => {
   test.slow();
   const errors: string[] = [];
+  const files = watch3d(page);
   page.on('pageerror', (e) => errors.push(e.message));
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/?route');
@@ -318,12 +319,17 @@ test('?route: one grey-box take from pitch to dawn that is never dark', async ({
       return sum / (d.length / 4);
     }, png);
   };
+  const seen: string[] = [];
   const height = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
   for (let i = 0; i <= 12; i++) {
     await page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), Math.round((height * i) / 12));
     await page.waitForTimeout(1500);
     expect(await brightness(), `frame ${i}/12`).toBeGreaterThan(18);
+    const art = await page.locator('.night-world').getAttribute('data-ready');
+    if (art && art !== seen.at(-1)) seen.push(art);
   }
+  expect(seen).toEqual(['pitch', 'bar', 'desk', 'walk', 'dawn']);
+  expect(files).toEqual([]);
   await expect(world(page)).toHaveCount(1);
   expect(errors).toEqual([]);
 });

@@ -21,7 +21,7 @@ function Glide({ layout, tier, onShow, onTier, focus }: Props & { focus: RefObje
   useEffect(() => {
     shown.current = null;
   }, [layout]);
-  const held = useRef({ eye: new THREE.Vector3(), look: new THREE.Vector3(), started: false });
+  const held = useRef({ p: 0, started: false });
 
   useFrame(({ camera, scene }, delta) => {
     const next = frameRate(rate.current, tier);
@@ -29,28 +29,20 @@ function Glide({ layout, tier, onShow, onTier, focus }: Props & { focus: RefObje
 
     const raw = nightProgress();
     const progress = Number.isFinite(raw) ? raw! : 0;
-    const want = routeAt(progress);
+    // Glide along the route itself, so a jump of the clock flies the curve rather than cutting through the world.
     const now = held.current;
-    if (!now.started) {
-      now.started = true;
-      now.eye.copy(want.eye);
-      now.look.copy(want.target);
-    } else {
-      const dt = Math.min(delta, 1 / 20);
-      for (const k of ['x', 'y', 'z'] as const) {
-        now.eye[k] = THREE.MathUtils.damp(now.eye[k], want.eye[k], 4, dt);
-        now.look[k] = THREE.MathUtils.damp(now.look[k], want.target[k], 4, dt);
-      }
-    }
-    camera.position.copy(now.eye);
-    camera.lookAt(now.look);
-    focus.current?.target?.copy(now.look);
+    now.p = now.started ? THREE.MathUtils.damp(now.p, progress, 4, Math.min(delta, 1 / 20)) : progress;
+    now.started = true;
+    const at = routeAt(now.p);
+    camera.position.copy(at.eye);
+    camera.lookAt(at.target);
+    focus.current?.target?.copy(at.target);
 
-    const sky = skyAt(progress);
+    const sky = skyAt(now.p);
     if (scene.background instanceof THREE.Color) scene.background.copy(sky);
     else scene.background = sky;
 
-    const art = hours[clockAt(progress).index]!.art;
+    const art = hours[clockAt(now.p).index]!.art;
     if (art !== shown.current) {
       shown.current = art;
       onShow(art);
