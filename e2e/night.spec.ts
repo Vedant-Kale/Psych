@@ -176,7 +176,8 @@ for (const [screen, size, layout] of [
     page.on('pageerror', (e) => errors.push(e.message));
     const files = watch3d(page);
     await page.setViewportSize(size);
-    await page.goto('/');
+    // Pinned, so a CI runner with no graphics card cannot step the 3D away mid-test.
+    await page.goto('/?tier=low');
     await ready(page, 'pitch');
     for (const [i, id] of ['pitch', 'bar', 'desk', 'coffee', 'dawn'].entries()) {
       await goTo(page, id);
