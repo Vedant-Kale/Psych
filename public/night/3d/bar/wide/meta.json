@@ -1,0 +1,35 @@
+{
+  "eye": [
+    0.02,
+    1.53,
+    1.2
+  ],
+  "target": [
+    0.0408,
+    1.3635,
+    0.0555
+  ],
+  "fov": 34.114,
+  "aspect": 1.77778,
+  "focus": 1.157,
+  "groups": [
+    "room",
+    "counter",
+    "bottles",
+    "props"
+  ],
+  "projected": [],
+  "glow": {
+    "bulbs": [
+      6,
+      3.2,
+      1.3
+    ],
+    "strips": [
+      2.4,
+      1.15,
+      0.38
+    ]
+  },
+  "triangles": 44768
+}

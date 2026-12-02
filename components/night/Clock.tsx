@@ -1,8 +1,9 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { CLOCK_STEP, NIGHT_MINUTES, clockAt, progressFromScroll, scrollFromProgress, snap } from '@/lib/night/clock';
+import { CLOCK_STEP, NIGHT_MINUTES, clockAt, scrollFromProgress, snap } from '@/lib/night/clock';
 import { hours } from '@/lib/night/hours';
+import { nightProgress, tops } from './scroll';
 
 // Scroll is the one source of truth: the clock only reads it, or moves it.
 const listeners = new Set<() => void>();
@@ -11,15 +12,10 @@ const notify = () => listeners.forEach((l) => l());
 let target: number | null = null;
 
 /** Null while the hours are not in the document: React reads the clock before a returning page is on screen. */
-function tops() {
-  const sections = hours.map((h) => document.getElementById(h.id));
-  if (!sections.every((s) => s !== null)) return null;
-  return sections.map((s) => s.getBoundingClientRect().top + window.scrollY);
-}
 function read() {
   if (target !== null) return target;
-  const at = tops();
-  return at && snap(progressFromScroll(window.scrollY, at));
+  const progress = nightProgress();
+  return progress === null ? null : snap(progress);
 }
 const hourOf = (minutes: number) => clockAt(minutes / NIGHT_MINUTES).index;
 

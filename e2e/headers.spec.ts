@@ -51,3 +51,13 @@ test('client-side navigation from home to facts stays within the CSP', async ({ 
   await page.waitForLoadState('networkidle');
   expect([...(await page.evaluate(() => (window as unknown as { __csp: string[] }).__csp)), ...errors]).toEqual([]);
 });
+
+test('the 3D night loads and draws within the CSP', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (m) => {
+    if (/Content Security Policy/i.test(m.text())) errors.push(m.text());
+  });
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await expect(page.locator('.night-world[data-ready="pitch"]')).toBeAttached({ timeout: 30_000 });
+  expect([...(await page.evaluate(() => (window as unknown as { __csp: string[] }).__csp)), ...errors]).toEqual([]);
+});

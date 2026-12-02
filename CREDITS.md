@@ -9,3 +9,9 @@ Used to build and light the night scenes: warm_restaurant_night (HDRI), dark_woo
 ## Tools
 
 - Blender (GPL), used to build and render the scenes; none of its code ships with the site.
+
+## Shipped 3D libraries
+
+three.js (MIT), React Three Fiber and @react-three/postprocessing (MIT), postprocessing (Zlib).
+
+Baking light into textures and keeping real-time effects thin follows Lusion's published approach (see md-files/Research.md).

@@ -12,6 +12,9 @@ const libraries = [
   { name: 'Hono', url: 'https://hono.dev', licence: 'MIT', use: 'Routes the /api Worker' },
   { name: 'Zod', url: 'https://zod.dev', licence: 'MIT', use: 'Checks every piece of content before it ships' },
   { name: 'Content Collections', url: 'https://content-collections.dev', licence: 'MIT', use: 'Loads posts and projects from markdown' },
+  { name: 'three.js', url: 'https://threejs.org', licence: 'MIT', use: 'Draws the 3D night' },
+  { name: 'React Three Fiber', url: 'https://github.com/pmndrs/react-three-fiber', licence: 'MIT', use: 'Connects three.js to React, with its postprocessing bindings' },
+  { name: 'postprocessing', url: 'https://github.com/pmndrs/postprocessing', licence: 'Zlib', use: 'The glow around the lamps and the darkened edges' },
 ];
 
 export default function InfluencesPage() {
@@ -32,11 +35,11 @@ export default function InfluencesPage() {
       <ul className="list">
         <li>
           <a href="https://www.blender.org">Blender</a> <span className="meta">· GPL</span>
-          <p>Builds and renders the 21:00 bar; it is a computer-made scene, not a photograph of a real venue</p>
+          <p>Builds and renders the five scenes of the night; they are computer-made, not photographs of real places</p>
         </li>
         <li>
           <a href="https://polyhaven.com">Poly Haven</a> <span className="meta">· CC0</span>
-          <p>The wood and brick textures, the wine bottles and the room light used in that scene</p>
+          <p>The wood and brick textures, the wine bottles and the room light used in those scenes</p>
         </li>
       </ul>
       <h2>Ideas</h2>

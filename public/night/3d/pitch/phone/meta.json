@@ -1,0 +1,37 @@
+{
+  "eye": [
+    0.0,
+    1.62,
+    1.2
+  ],
+  "target": [
+    0.019,
+    1.1936,
+    -3.826
+  ],
+  "fov": 69.39,
+  "aspect": 0.46209,
+  "focus": 5.044,
+  "groups": [
+    "view",
+    "lines",
+    "things",
+    "ground-works"
+  ],
+  "projected": [
+    "view"
+  ],
+  "glow": {
+    "lamps": [
+      5,
+      4.7,
+      4.2
+    ],
+    "windows": [
+      2.2,
+      1.35,
+      0.55
+    ]
+  },
+  "triangles": 12831
+}
