@@ -23,6 +23,9 @@ function Glide({ layout, tier, onShow, onTier, focus }: Props & { focus: RefObje
   }, [layout]);
   const held = useRef({ p: 0, started: false });
 
+  // The composer renders several passes a frame; reset the counters once per frame, first, so renderer.info covers the whole frame.
+  useFrame(({ gl }) => gl.info.reset(), -1000);
+
   useFrame(({ camera, scene }, delta) => {
     const next = frameRate(rate.current, tier);
     if (next !== tier) onTier(next);
@@ -61,7 +64,12 @@ export default function Route(props: Props) {
       dpr={[1, dpr]}
       camera={{ fov: 50, near: 0.05, far: 1000 }}
       gl={{ antialias: tier === 'low', powerPreference: 'high-performance' }}
-      onCreated={({ gl }) => gl.domElement.addEventListener('webglcontextlost', onFail, { once: true })}
+      onCreated={({ gl }) => {
+        gl.domElement.addEventListener('webglcontextlost', onFail, { once: true });
+        gl.info.autoReset = false; // reset per frame in Glide, not per render pass
+        // The e2e budget guard reads this live (calls, triangles) rather than a copy.
+        if (new URLSearchParams(location.search).has('route')) (window as unknown as { __nightInfo?: unknown }).__nightInfo = gl.info;
+      }}
       style={{ pointerEvents: 'none' }}
     >
       <Glide {...props} focus={focus} />
