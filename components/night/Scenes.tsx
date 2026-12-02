@@ -1,8 +1,9 @@
 'use client';
 
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Bloom, DepthOfField, EffectComposer, Vignette } from '@react-three/postprocessing';
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import type { DepthOfFieldEffect } from 'postprocessing';
 import * as THREE from 'three';
 import { hours } from '@/lib/night/hours';
 import { journey } from '@/lib/night/journey';
@@ -179,7 +180,7 @@ function frameRate(state: { since: number; frames: number; samples: number[] }, 
  * The one camera. It follows the time of night (scroll and clock) along the journey, and moves the visitor's head a
  * little with the mouse or a slow idle sway, so near things slide against far ones.
  */
-function Take({ layout, tier, onShow, onTier, onFail }: Props) {
+function Take({ layout, tier, onShow, onTier, onFail, focus }: Props & { focus: RefObject<DepthOfFieldEffect | null> }) {
   const [current, setCurrent] = useState(() => journey(nightProgress() ?? 0).set);
   const [sharp, setSharp] = useState<ReadonlySet<number>>(new Set());
   const loaded = useRef(new Map<number, Loaded>());
@@ -249,6 +250,7 @@ function Take({ layout, tier, onShow, onTier, onFail }: Props) {
     if (arrived) lens.position.copy(head);
     else lens.position.lerp(head, 1 - Math.exp(-4 * Math.min(delta, 1 / 20)));
     lens.lookAt(scratch.target);
+    focus.current?.target?.copy(scratch.target);
 
     for (const { color, lit } of scene.paints) color.copy(lit).multiplyScalar(1 - step.dark);
   });
@@ -268,6 +270,7 @@ type Props = {
 
 export default function Scenes(props: Props) {
   const { tier, onFail } = props;
+  const focus = useRef<DepthOfFieldEffect>(null);
   const dpr = tier === 'high' ? 2 : tier === 'medium' ? 1.5 : 1;
   return (
     <Canvas
@@ -278,10 +281,11 @@ export default function Scenes(props: Props) {
       style={{ pointerEvents: 'none' }}
     >
       <color attach="background" args={[NIGHT]} />
-      <Take key={props.layout} {...props} />
+      <Take key={props.layout} {...props} focus={focus} />
       {tier !== 'low' && (
         <EffectComposer multisampling={tier === 'high' ? 4 : 2}>
-          <Bloom mipmapBlur intensity={0.5} luminanceThreshold={1} />
+          <DepthOfField ref={focus} target={[0, 0, 0]} worldFocusRange={2.5} bokehScale={1.6} />
+          <Bloom mipmapBlur intensity={0.7} luminanceThreshold={0.85} radius={0.8} />
           <Vignette offset={0.28} darkness={0.42} />
         </EffectComposer>
       )}
