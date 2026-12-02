@@ -296,3 +296,51 @@ for (const layout of ['wide', 'phone'] as const) {
     });
   }
 }
+
+test('?route: one grey-box take from pitch to dawn that is never dark', async ({ page }) => {
+  test.slow();
+  const errors: string[] = [];
+  const files = watch3d(page);
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/?route&tier=low');
+  await ready(page, 'pitch');
+  const brightness = async () => {
+    const png = (await world(page).screenshot()).toString('base64');
+    return page.evaluate(async (b64) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${b64}`;
+      await img.decode();
+      const c = new OffscreenCanvas(64, 36);
+      const g = c.getContext('2d')!;
+      g.drawImage(img, 0, 0, 64, 36);
+      const d = g.getImageData(0, 0, 64, 36).data;
+      let sum = 0;
+      for (let i = 0; i < d.length; i += 4) sum += d[i]! * 0.2126 + d[i + 1]! * 0.7152 + d[i + 2]! * 0.0722;
+      return sum / (d.length / 4);
+    }, png);
+  };
+  const seen: string[] = [];
+  const height = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+  for (let i = 0; i <= 12; i++) {
+    await page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), Math.round((height * i) / 12));
+    await page.waitForTimeout(1500);
+    expect(await brightness(), `frame ${i}/12`).toBeGreaterThan(18);
+    const art = await page.locator('.night-world').getAttribute('data-ready');
+    if (art && art !== seen.at(-1)) seen.push(art);
+  }
+  expect(seen).toEqual(['pitch', 'bar', 'desk', 'walk', 'dawn']);
+  expect(files).toEqual([]);
+  await expect(world(page)).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
+test('?route: turning the phone mid-route brings the 3D back in the same hour', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/?route&tier=low');
+  await goTo(page, 'bar');
+  await ready(page, 'bar');
+  await page.setViewportSize({ width: 844, height: 390 });
+  await goTo(page, 'bar');
+  await expect(page.locator('.night-world[data-ready="bar"]')).toBeAttached({ timeout: 8_000 });
+});

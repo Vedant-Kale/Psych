@@ -8,8 +8,9 @@ import * as THREE from 'three';
 import { hours } from '@/lib/night/hours';
 import { journey } from '@/lib/night/journey';
 import { loadMesh } from '@/lib/night/mesh';
-import { stepDown, type Tier } from '@/lib/night/tiers';
+import type { Tier } from '@/lib/night/tiers';
 import { coverView, seatMatrix } from '@/lib/night/view';
+import { frameRate } from './frameRate';
 import { nightProgress } from './scroll';
 
 export type Layout = 'wide' | 'phone';
@@ -157,25 +158,6 @@ function Hour({ index, layout, current, onLoad, onSharp, onFail }: {
   return scene && <primitive object={scene.root} visible={current} />;
 }
 
-/** One frame-rate sample a second; asks for a lighter tier after three slow ones. */
-function frameRate(state: { since: number; frames: number; samples: number[] }, tier: Tier): Tier {
-  const now = performance.now();
-  if (!state.since || now - state.since > 2000) {
-    // First frame, or a pause (hidden tab): start a fresh second.
-    state.since = now;
-    state.frames = 0;
-    return tier;
-  }
-  state.frames++;
-  if (now - state.since < 1000) return tier;
-  state.samples.push((state.frames * 1000) / (now - state.since));
-  state.since = now;
-  state.frames = 0;
-  const next = stepDown(tier, state.samples);
-  if (next !== tier) state.samples = [];
-  return next;
-}
-
 /**
  * The one camera. It follows the time of night (scroll and clock) along the journey, and moves the visitor's head a
  * little with the mouse or a slow idle sway, so near things slide against far ones.
@@ -260,7 +242,7 @@ function Take({ layout, tier, onShow, onTier, onFail, focus }: Props & { focus: 
   return mounted.map((i) => <Hour key={i} index={i} layout={layout} current={i === current} onLoad={onLoad} onSharp={onSharp} onFail={onFail} />);
 }
 
-type Props = {
+export type Props = {
   layout: Layout;
   tier: Tier;
   onShow: (scene: string | null) => void;

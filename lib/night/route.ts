@@ -1,0 +1,57 @@
+import * as THREE from 'three';
+import { NIGHT_MINUTES } from './clock';
+
+export type Place = 'pitch' | 'tram' | 'bar' | 'street' | 'desk' | 'river' | 'dawn';
+export type Waypoint = {
+  /** Minutes after 18:00. */
+  at: number;
+  place: Place;
+  eye: readonly [number, number, number];
+  target: readonly [number, number, number];
+  sky: string;
+};
+
+/** The one camera take through Melbourne, in metres. The five hour stops match `hours[].at`. */
+export const WAYPOINTS: readonly Waypoint[] = [
+  { at: 0, place: 'pitch', eye: [0, 1.6, 8], target: [0, 0.6, 0], sky: '#3a2a5a' },
+  { at: 90, place: 'tram', eye: [40, 1.6, -12], target: [48, 1.2, -20], sky: '#1a1530' },
+  { at: 180, place: 'bar', eye: [90, 1.5, -30], target: [90, 1.1, -33], sky: '#05060a' },
+  { at: 330, place: 'street', eye: [130, 1.6, -30], target: [140, 4, -36], sky: '#05060a' },
+  { at: 420, place: 'desk', eye: [160, 5.4, -40], target: [160, 4.9, -42], sky: '#05060a' },
+  { at: 660, place: 'river', eye: [200, 1.6, -10], target: [205, 1, -4], sky: '#2a3140' },
+  { at: 780, place: 'dawn', eye: [225, 6, 0], target: [300, 40, 120], sky: '#f0a060' },
+];
+
+const vec = (a: readonly [number, number, number]) => new THREE.Vector3(...a);
+const eyeCurve = new THREE.CatmullRomCurve3(WAYPOINTS.map((w) => vec(w.eye)), false, 'centripetal');
+const targetCurve = new THREE.CatmullRomCurve3(WAYPOINTS.map((w) => vec(w.target)), false, 'centripetal');
+const skies = WAYPOINTS.map((w) => new THREE.Color(w.sky));
+
+/** The share of a leg spent resting at its place, and how far the camera drifts in that time. */
+const HOLD = 0.45;
+const DRIFT = 0.1;
+const smooth = (t: number) => t * t * (3 - 2 * t);
+const ease = (s: number) => (s < HOLD ? (DRIFT * s) / HOLD : DRIFT + (1 - DRIFT) * smooth((s - HOLD) / (1 - HOLD)));
+
+/** Which leg progress falls in, and how far along it (eased). The last waypoint is its own end. */
+function leg(progress: number): { i: number; e: number } {
+  const minutes = Math.min(1, Math.max(0, progress)) * NIGHT_MINUTES;
+  const last = WAYPOINTS.length - 1;
+  if (minutes >= WAYPOINTS[last]!.at) return { i: last - 1, e: 1 };
+  const i = WAYPOINTS.findLastIndex((w) => w.at <= minutes);
+  const s = (minutes - WAYPOINTS[i]!.at) / (WAYPOINTS[i + 1]!.at - WAYPOINTS[i]!.at);
+  return { i, e: ease(s) };
+}
+
+/** Camera eye and look target at a progress (0 dusk to 1 dawn), resting at each place. */
+export function routeAt(progress: number): { eye: THREE.Vector3; target: THREE.Vector3 } {
+  const { i, e } = leg(progress);
+  const t = (i + e) / (WAYPOINTS.length - 1);
+  return { eye: eyeCurve.getPoint(t), target: targetCurve.getPoint(t) };
+}
+
+/** Sky colour at a progress, blended between the neighbouring places by the same easing. */
+export function skyAt(progress: number): THREE.Color {
+  const { i, e } = leg(progress);
+  return new THREE.Color().lerpColors(skies[i]!, skies[i + 1]!, e);
+}
