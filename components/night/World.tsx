@@ -12,9 +12,12 @@ const Scenes = dynamic(() => import('./Scenes'), { ssr: false });
 function thisDevice() {
   const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
   const probe = document.createElement('canvas').getContext('webgl2');
+  const info = probe?.getExtension('WEBGL_debug_renderer_info');
+  const renderer = probe && info ? String(probe.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
   probe?.getExtension('WEBGL_lose_context')?.loseContext(); // browsers allow few contexts: hand this one back
   return {
     webgl2: probe !== null,
+    software: /swiftshader|llvmpipe|software/i.test(renderer),
     cores: nav.hardwareConcurrency,
     memoryGb: nav.deviceMemory,
     coarse: window.matchMedia('(pointer: coarse)').matches,

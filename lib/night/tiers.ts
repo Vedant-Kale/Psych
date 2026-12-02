@@ -3,6 +3,8 @@ export type Tier = 'high' | 'medium' | 'low' | 'still';
 
 export type Device = {
   webgl2: boolean;
+  /** WebGL drawn by the processor, with no graphics card (SwiftShader, llvmpipe). */
+  software: boolean;
   cores: number;
   /** Chrome reports it; Safari does not. */
   memoryGb?: number;
@@ -14,7 +16,7 @@ export type Device = {
 
 export function chooseTier(d: Device): Tier {
   if (!d.webgl2 || d.saveData || d.reducedMotion) return 'still';
-  if (d.cores < 4 || (d.memoryGb !== undefined && d.memoryGb < 4)) return 'low';
+  if (d.software || d.cores < 4 || (d.memoryGb !== undefined && d.memoryGb < 4)) return 'low';
   return d.coarse ? 'medium' : 'high';
 }
 
