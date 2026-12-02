@@ -55,6 +55,7 @@ export function useEnvironment() {
     const pmrem = new THREE.PMREMGenerator(gl);
     const room = new RoomEnvironment();
     const target = pmrem.fromScene(room, 0.04);
+    // eslint-disable-next-line react-hooks/immutability -- the r3f scene is meant to be mutated; there is no setter
     scene.environment = target.texture;
     scene.environmentIntensity = 0.35; // it is night: reflections stay dim
     room.dispose();

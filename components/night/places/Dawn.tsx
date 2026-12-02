@@ -209,13 +209,15 @@ function Sun() {
     [maps],
   );
   const group = useRef<THREE.Group>(null);
+  const live = useRef(mats); // per-frame writes go through a ref, not the memoised value
   useEffect(() => () => { maps.forEach((m) => m?.dispose()); mats.forEach((m) => m.dispose()); }, [maps, mats]);
   useFrame(({ clock }) => {
     const k = smoothstep(690, 780, minutesNow(clock.elapsedTime));
     if (group.current) group.current.visible = k > 0;
-    mats[0]!.opacity = k;
-    mats[1]!.opacity = 0.9 * k;
-    mats[2]!.opacity = 0.7 * k;
+    const m = live.current;
+    m[0]!.opacity = k;
+    m[1]!.opacity = 0.9 * k;
+    m[2]!.opacity = 0.7 * k;
   });
   return (
     <group ref={group} visible={false}>
@@ -260,18 +262,19 @@ function glitterMap() {
 }
 
 function Glitter() {
-  const map = useMemo(glitterMap, []);
+  const map = useMemo(() => glitterMap(), []);
   const mat = useMemo(
     () => new THREE.MeshBasicMaterial({ map, vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }),
     [map],
   );
   const mesh = useRef<THREE.Mesh>(null);
+  const live = useRef({ map, mat });
   useEffect(() => () => { map?.dispose(); mat.dispose(); }, [map, mat]);
   useFrame(({ clock }, delta) => {
     const k = smoothstep(730, 780, minutesNow(clock.elapsedTime));
     if (mesh.current) mesh.current.visible = k > 0;
-    mat.opacity = 0.85 * k;
-    if (map) map.offset.y += delta * 0.03;
+    live.current.mat.opacity = 0.85 * k;
+    if (live.current.map) live.current.map.offset.y += delta * 0.03;
   });
   return <mesh ref={mesh} geometry={glitterGeo} material={mat} position={[0, WATER_Y + 0.02, 0]} visible={false} />;
 }

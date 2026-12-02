@@ -295,7 +295,7 @@ function drawCode() {
 
 /** Silver laptop, lid open at 110 degrees, no logo; the keys under his hands have gone shiny. */
 export function Laptop(props: Placed) {
-  const code = useMemo(drawCode, []);
+  const code = useMemo(() => drawCode(), []);
   const display = useMemo(() => new THREE.MeshBasicMaterial({ map: code, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), [code]);
   useEffect(() => () => { code.dispose(); display.dispose(); }, [code, display]);
   // Set up at attach, before the first render, so the material compiles with per-key colour.
@@ -374,7 +374,7 @@ function steamTexture() {
 const STEAM = 6;
 /** Six soft puffs rising off the lid, each fading as it climbs. */
 function Steam() {
-  const map = useMemo(steamTexture, []);
+  const map = useMemo(() => steamTexture(), []);
   const mats = useMemo(() => Array.from({ length: STEAM }, () => new THREE.SpriteMaterial({ map, transparent: true, opacity: 0, depthWrite: false, color: '#f2e9dc' })), [map]);
   const sprites = useRef<(THREE.Sprite | null)[]>([]);
   useEffect(() => () => { mats.forEach((m) => m.dispose()); map.dispose(); }, [mats, map]);

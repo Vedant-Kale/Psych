@@ -122,21 +122,23 @@ const NIGHT_GLOW = new THREE.Color('#0f1c25');
 const DAWN_GLOW = new THREE.Color('#4a2c18');
 
 function Water() {
-  const map = useMemo(rippleMap, []);
+  const map = useMemo(() => rippleMap(), []);
   const mat = useMemo(
     () => new THREE.MeshStandardMaterial({ color: NIGHT_WATER, emissive: NIGHT_GLOW, roughness: 0.32, metalness: 0, normalMap: map, normalScale: new THREE.Vector2(0.2, 0.2) }),
     [map],
   );
+  const live = useRef({ map, mat });
   useEffect(() => () => { map?.dispose(); mat.dispose(); }, [map, mat]);
   // Only the texture offset moves (and two colours warm toward sunrise): no allocation, no new uniforms.
   useFrame(({ clock }, delta) => {
-    if (map) {
-      map.offset.x += delta * 0.004;
-      map.offset.y += delta * 0.0025;
+    const { map: tex, mat: m } = live.current;
+    if (tex) {
+      tex.offset.x += delta * 0.004;
+      tex.offset.y += delta * 0.0025;
     }
     const k = smoothstep(690, 780, minutesNow(clock.elapsedTime));
-    mat.color.copy(NIGHT_WATER).lerp(DAWN_WATER, k);
-    mat.emissive.copy(NIGHT_GLOW).lerp(DAWN_GLOW, k);
+    m.color.copy(NIGHT_WATER).lerp(DAWN_WATER, k);
+    m.emissive.copy(NIGHT_GLOW).lerp(DAWN_GLOW, k);
   });
   return <mesh geometry={waterGeo} material={mat} position={[(X0 + X1) / 2, WATER_Y, FAR_Z / 2]} />;
 }

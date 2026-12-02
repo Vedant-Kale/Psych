@@ -200,7 +200,7 @@ const cores: Item[] = LAMPS.map(({ p }) => ({ p: [p[0], 4.25 * LAMP_H, p[2]], s:
 const LIT_LAMPS: V3[] = LAMPS.filter((l) => l.lit).map(({ p }) => [p[0], 4.0 * LAMP_H, p[2]]);
 
 export function Lane() {
-  const map = useMemo(poolTexture, []);
+  const map = useMemo(() => poolTexture(), []);
   const poolMat = useMemo(() => new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }), [map]);
   useEffect(() => () => { map?.dispose(); poolMat.dispose(); }, [map, poolMat]);
   return (
