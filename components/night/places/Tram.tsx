@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { tramAt } from '@/lib/night/beats';
 import { nightProgress } from '../scroll';
 import { darkWood, glass, steel } from '../kit';
-import { barGeo, Instances, KitBag, seg, unitBox, type Item } from './Pitch';
+import { barGeo, Instances, KitBag, seg, unitBox, type Item } from './shared';
 
 /** The tram stop at 19:30, in metres. Rails run along x at z = TRACK; the platform and glass shelter sit on the street side (+z). */
 const TRACK = -20.4;
@@ -15,8 +15,8 @@ const PLAT = 0.3; // platform height
 /* ------------------------------------ ground ------------------------------------ */
 
 const ground: Item[] = [
-  { p: [52, 0.01, -105], s: [60, 0.02, 186], c: '#222326' }, // road, out to the horizon (x stops short of the bar)
-  { p: [50, 0.03, -20.76], s: [64, 0.06, 3.68], c: '#2d2d2f' }, // track bed
+  { p: [52, 0.02, -105], s: [60, 0.04, 186], c: '#222326' }, // road, out to the horizon (x stops short of the bar)
+  { p: [51.5, 0.03, -20.76], s: [61, 0.06, 3.68], c: '#2d2d2f' }, // track bed
   { p: [40, PLAT / 2, -16.15], s: [36, PLAT, 5.5], c: '#5d5e62' }, // platform
   { p: [40, 0.16, -18.84], s: [36, 0.32, 0.12], c: '#7d7e82' }, // kerb
   { p: [40, PLAT + 0.005, -18.53], s: [36, 0.01, 0.5], c: '#8c7c3a' }, // tactile strip
@@ -28,8 +28,8 @@ paneMat.roughness = 0.3; // soft sheen, not a mirror hot-spot from the stop's la
 const glowMat = new THREE.MeshStandardMaterial({ color: '#222222', emissive: '#ffd9a0', emissiveIntensity: 1.4 });
 const concreteMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1 });
 
-const rails: Item[] = [-0.7175, 0.7175].map((o) => ({ p: [50, 0.13, TRACK + o], s: [64, 0.14, 0.07] }));
-const ties: Item[] = Array.from({ length: 84 }, (_, i) => ({ p: [18.8 + i * 0.75, 0.1, TRACK], s: [0.16, 0.08, 2.1] }));
+const rails: Item[] = [-0.7175, 0.7175].map((o) => ({ p: [51.5, 0.13, TRACK + o], s: [61, 0.14, 0.07] }));
+const ties: Item[] = Array.from({ length: 80 }, (_, i) => ({ p: [21.4 + i * 0.75, 0.1, TRACK], s: [0.16, 0.08, 2.1] }));
 const railMat = new THREE.MeshStandardMaterial({ color: '#8a8d92', roughness: 0.35, metalness: 0.9 });
 const tieMat = new THREE.MeshStandardMaterial({ color: '#3a2c22', roughness: 1 });
 
@@ -147,7 +147,10 @@ export function Tram() {
       if (x !== null) group.current.position.x = x;
     }
     // Intensity, not visibility: toggling a light would recompile every material.
-    if (light.current) light.current.intensity = x === null ? 0 : 22;
+    if (light.current) {
+      light.current.intensity = x === null ? 0 : 22;
+      if (x !== null) light.current.position.x = x;
+    }
   });
 
   return (
@@ -166,12 +169,13 @@ export function Tram() {
       </mesh>
       <KitBag position={[SX + 0.2, SEAT_TOP, -17.95]} rotation={[0, 0.18, 0]} />
 
+      {/* Outside the hidden group: three skips lights in invisible subtrees, which would recompile every material. */}
+      <pointLight ref={light} position={[25, 2, TRACK + 1.6]} color="#ffd9a0" intensity={0} distance={14} decay={2} />
       <group ref={group} position={[25, 0, TRACK]} visible={false}>
         <mesh geometry={bodyGeo} material={bodyMat} position={[0, 1.6, 0]} />
         <Instances geometry={unitBox} material={trimMat} items={trim} />
         <Instances geometry={unitBox} material={glowMat} items={lit} />
         <Instances geometry={barGeo} material={poleMat} items={pantograph} />
-        <pointLight ref={light} position={[0, 2, 1.6]} color="#ffd9a0" intensity={0} distance={14} decay={2} />
       </group>
     </>
   );
