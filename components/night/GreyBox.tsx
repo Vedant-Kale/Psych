@@ -3,7 +3,8 @@
 import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import * as THREE from 'three';
-import { WAYPOINTS } from '@/lib/night/route';
+import { NIGHT_MINUTES } from '@/lib/night/clock';
+import { WAYPOINTS, routeAt } from '@/lib/night/route';
 
 // Plain stand-ins for each place, so the camera's route can be felt before any art exists.
 const box = new THREE.BoxGeometry(1, 1, 1);
@@ -108,6 +109,25 @@ const Dawn = () => (
   </>
 );
 
+
+/** Lamp posts beside the walk down from the desk to the river (02:00 to 04:40), so that stretch of the night is never a dark void. */
+const LANE = [480, 520, 560, 600, 640].map((m) => {
+  const { eye } = routeAt(m / NIGHT_MINUTES);
+  return { x: eye.x + 3, z: eye.z - 2, lit: m === 520 || m === 600 };
+});
+
+const Lane = () => (
+  <>
+    {LANE.map(({ x, z, lit }) => (
+      <group key={`${x}${z}`}>
+        <Block at={[x, 2, z]} size={[0.12, 4, 0.12]} />
+        <Block at={[x, 4.05, z]} size={[0.5, 0.12, 0.5]} material={glow} />
+        {lit && <pointLight position={[x, 3.8, z]} color="#ffd9a0" intensity={40} distance={20} decay={2} />}
+      </group>
+    ))}
+  </>
+);
+
 const PLACES = { pitch: Pitch, tram: Tram, bar: Bar, street: Street, desk: Desk, river: River, dawn: Dawn };
 
 export function GreyBox() {
@@ -118,6 +138,7 @@ export function GreyBox() {
   return (
     <>
       <Block at={[150, -0.05, 0]} size={[500, 0.1, 400]} />
+      <Lane />
       <hemisphereLight ref={sky} groundColor="#404048" intensity={2.5} />
       {WAYPOINTS.map((w) => {
         const Place = PLACES[w.place];
