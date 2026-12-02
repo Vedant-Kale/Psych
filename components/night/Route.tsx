@@ -2,7 +2,7 @@
 
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Bloom, DepthOfField, EffectComposer, Vignette } from '@react-three/postprocessing';
-import { useRef, type RefObject } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import type { DepthOfFieldEffect } from 'postprocessing';
 import * as THREE from 'three';
 import { clockAt } from '@/lib/night/clock';
@@ -14,9 +14,13 @@ import { nightProgress } from './scroll';
 import type { Props } from './Scenes';
 
 /** The one camera: scroll picks a point on the route and the camera glides after it. */
-function Glide({ tier, onShow, onTier, focus }: Props & { focus: RefObject<DepthOfFieldEffect | null> }) {
+function Glide({ layout, tier, onShow, onTier, focus }: Props & { focus: RefObject<DepthOfFieldEffect | null> }) {
   const shown = useRef<string | null>(null);
   const rate = useRef({ since: 0, frames: 0, samples: [] as number[] });
+  // A turn of the phone clears what World shows, so announce the hour again.
+  useEffect(() => {
+    shown.current = null;
+  }, [layout]);
   const held = useRef({ eye: new THREE.Vector3(), look: new THREE.Vector3(), started: false });
 
   useFrame(({ camera, scene }, delta) => {

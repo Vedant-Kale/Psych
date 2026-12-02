@@ -85,7 +85,7 @@ const Desk = () => (
 
 const River = () => (
   <>
-    <mesh geometry={box} material={water} position={[205, -0.5, 30]} scale={[60, 0.1, 60]} />
+    <mesh geometry={box} material={water} position={[205, 0.05, 30]} scale={[60, 0.1, 60]} />
     <Block at={[205, 0.02, -6]} size={[60, 0.04, 5]} />
     <Block at={[205, 1, -3.4]} size={[60, 0.06, 0.06]} />
     {[190, 200, 210, 220].map((x) => (
