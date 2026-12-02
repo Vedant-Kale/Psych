@@ -8,6 +8,7 @@ import type { Layout } from './Scenes';
 
 // three.js and the scenes are only downloaded by visitors whose device can show them.
 const Scenes = dynamic(() => import('./Scenes'), { ssr: false });
+const Route = dynamic(() => import('./Route'), { ssr: false });
 
 function thisDevice() {
   const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
@@ -29,7 +30,7 @@ function thisDevice() {
  */
 export function World() {
   const box = useRef<HTMLDivElement>(null);
-  const [view, setView] = useState<{ tier: Tier; layout: Layout } | null>(null);
+  const [view, setView] = useState<{ tier: Tier; layout: Layout; route: boolean } | null>(null);
   const [showing, setShowing] = useState<string | null>(null);
 
   useEffect(() => {
@@ -42,7 +43,7 @@ export function World() {
     };
     upright.addEventListener('change', turned);
     // After this frame, so the words and the first picture are painted before any 3D work starts.
-    const start = window.setTimeout(() => setView({ tier: chooseTier(thisDevice()), layout: layout() }), 0);
+    const start = window.setTimeout(() => setView({ tier: chooseTier(thisDevice()), layout: layout(), route: new URLSearchParams(location.search).has('route') }), 0);
     return () => {
       window.clearTimeout(start);
       upright.removeEventListener('change', turned);
@@ -63,7 +64,7 @@ export function World() {
     <div ref={box} className="night-world" aria-hidden="true" data-ready={on ? showing : undefined}>
       {view && view.tier !== 'still' && (
         <KeepTheStill onFail={stop}>
-          <Scenes layout={view.layout} tier={view.tier} onShow={setShowing} onTier={onTier} onFail={stop} />
+          {view.route ? <Route layout={view.layout} tier={view.tier} onShow={setShowing} onTier={onTier} onFail={stop} /> : <Scenes layout={view.layout} tier={view.tier} onShow={setShowing} onTier={onTier} onFail={stop} />}
         </KeepTheStill>
       )}
     </div>
