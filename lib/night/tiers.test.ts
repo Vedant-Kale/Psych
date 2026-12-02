@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { chooseTier, stepDown, type Device } from './tiers';
 
-const desktop: Device = { webgl2: true, cores: 10, memoryGb: 8, coarse: false, saveData: false, reducedMotion: false };
+const desktop: Device = { webgl2: true, software: false, cores: 10, memoryGb: 8, coarse: false, saveData: false, reducedMotion: false };
 
 describe('chooseTier', () => {
   it('gives a capable desktop the high tier, even when memory is unknown (Safari)', () => {
@@ -17,6 +17,10 @@ describe('chooseTier', () => {
 
   it('never starts a touch device above medium', () => {
     expect(chooseTier({ ...desktop, coarse: true })).toBe('medium');
+  });
+
+  it('starts a browser drawing without a graphics card on low, so depth blur never drowns it', () => {
+    expect(chooseTier({ ...desktop, software: true })).toBe('low');
   });
 
   it('starts a small device on low', () => {
