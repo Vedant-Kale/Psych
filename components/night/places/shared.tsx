@@ -3,6 +3,8 @@
 import { useLayoutEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { NIGHT_MINUTES } from '@/lib/night/clock';
+import { nightProgress } from '../scroll';
 
 export type V3 = [number, number, number];
 
@@ -93,4 +95,23 @@ export const rng = (seed: number) => () => {
   let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+
+/* ------------------------------------ the river hours ------------------------------------ */
+
+let stamp = -1;
+let minutes = 0;
+/** Minutes after 18:00 right now, read from the page once per frame however many places ask (`t` is the frame's clock time). */
+export function minutesNow(t: number) {
+  if (t !== stamp) {
+    stamp = t;
+    const p = nightProgress();
+    minutes = (Number.isFinite(p) ? p! : 0) * NIGHT_MINUTES;
+  }
+  return minutes;
+}
+
+export const smoothstep = (a: number, b: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
 };

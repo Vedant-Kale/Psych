@@ -5,18 +5,23 @@ import { useRef } from 'react';
 import * as THREE from 'three';
 import { WAYPOINTS } from '@/lib/night/route';
 import { useEnvironment } from './kit';
-import { Armband, CoffeeCup } from './Objects';
+import { Dog } from './Dog';
+import { Armband } from './Objects';
 import { Bar, ARMBAND_IN_POCKET } from './places/Bar';
 import { ARMBAND_ON_DESK, Desk, LAMP_LIGHT } from './places/Desk';
 import { Lane } from './places/Lane';
 import { ARMBAND_SPOT, Pitch } from './places/Pitch';
 import { ARMBAND_ON_STEP, Street } from './places/Street';
 import { Tram } from './places/Tram';
+import { Dawn } from './places/Dawn';
+import { ARMBAND_ON_BENCH, RAIL_BAND, RIVER_LAMP, River } from './places/River';
+import { minutesNow, smoothstep } from './places/shared';
 
 // Plain stand-ins for each place, so the camera's route can be felt before any art exists.
 const box = new THREE.BoxGeometry(1, 1, 1);
 const grey = new THREE.MeshStandardMaterial({ color: '#8a8a8a', roughness: 1 });
-const water = new THREE.MeshStandardMaterial({ color: '#1a2633', roughness: 1 });
+// The world's ground is a dark verge of path, park and river bank, so it never shows as a grey band at the horizon.
+const verge = new THREE.MeshStandardMaterial({ color: '#1b2220', roughness: 1 });
 
 type V3 = [number, number, number];
 type BoxProps = { at: V3; size: V3; material?: THREE.Material; rotate?: V3 };
@@ -25,61 +30,53 @@ function Block({ at, size, material = grey, rotate }: BoxProps) {
   return <mesh geometry={box} material={material} position={at} scale={size} rotation={rotate} />;
 }
 
-const River = () => (
-  <>
-    <mesh geometry={box} material={water} position={[205, 0.05, 30]} scale={[60, 0.1, 60]} />
-    <Block at={[205, 0.02, -6]} size={[60, 0.04, 5]} />
-    <Block at={[205, 1, -3.4]} size={[60, 0.06, 0.06]} />
-    <CoffeeCup steam position={[205, 1.03, -3.4]} />
-    {[190, 200, 210, 220].map((x) => (
-      <Block key={x} at={[x, 0.5, -3.4]} size={[0.06, 1, 0.06]} />
-    ))}
-  </>
-);
-
-const Dawn = () => (
-  <>
-    {Array.from({ length: 15 }, (_, i) => {
-      const h = 30 + ((i * 37) % 61);
-      return <Block key={i} at={[275 + (i % 5) * 16, h / 2, 70 + Math.floor(i / 5) * 30]} size={[12, h, 12]} />;
-    })}
-    <Block at={[250, 60, 80]} size={[14, 120, 14]} />
-    <CoffeeCup steam position={[300.4, 0, 120.2]} />
-  </>
-);
-
-
 /** Where the armband rests: on a surface near the target, else on the ground below it. */
 const ARMBAND_AT: Partial<Record<(typeof WAYPOINTS)[number]['place'], V3>> = {
   pitch: ARMBAND_SPOT, // on the team bench
   tram: [31.3, 0.825, -17.85], // on the shelter seat
   street: ARMBAND_ON_STEP,
-  dawn: [300, 0, 120],
+  dawn: RAIL_BAND, // on the rail, beside the cup
   bar: ARMBAND_IN_POCKET.position, // tucked in the apron's pocket
   desk: ARMBAND_ON_DESK,
-  river: [204.6, 0.04, -4.3],
+  river: ARMBAND_ON_BENCH, // on the bench by the water
 };
 
 /** Armbands that are not simply standing on their edge. */
 const ARMBAND_POSE: Partial<Record<(typeof WAYPOINTS)[number]['place'], { rotation: V3; scale: V3 }>> = { bar: ARMBAND_IN_POCKET };
 
 /** Where a waypoint's own light sits when above the target would be wrong (the street target is a metre from a wall). */
-const LIGHT_AT: Partial<Record<(typeof WAYPOINTS)[number]['place'], V3>> = { street: [131.6, 3.4, -37.6], desk: LAMP_LIGHT };
+const LIGHT_AT: Partial<Record<(typeof WAYPOINTS)[number]['place'], V3>> = { street: [131.6, 3.4, -37.6], desk: LAMP_LIGHT, river: RIVER_LAMP, dawn: [222.4, 2.4, -2.6] };
 
 /** Places whose own light should be softer than the default. */
-const LIGHT_LEVEL: Partial<Record<(typeof WAYPOINTS)[number]['place'], number>> = { desk: 6 };
+const LIGHT_LEVEL: Partial<Record<(typeof WAYPOINTS)[number]['place'], number>> = { desk: 6, dawn: 7 };
+
+const MIST = new THREE.Color('#8896a8');
 
 const PLACES = { pitch: Pitch, tram: Tram, bar: Bar, street: Street, desk: Desk, river: River, dawn: Dawn };
 
 export function GreyBox() {
   useEnvironment();
   const sky = useRef<THREE.HemisphereLight>(null);
-  useFrame(({ scene }) => {
-    if (sky.current && scene.background instanceof THREE.Color) sky.current.color.copy(scene.background);
+  const mist = useRef<THREE.Fog>(null);
+  useFrame(({ scene, clock }) => {
+    if (!(scene.background instanceof THREE.Color)) return;
+    if (sky.current) sky.current.color.copy(scene.background);
+    const fog = mist.current;
+    if (fog) {
+      // Mist rises as he reaches the river (04:00 to 05:00), then thins to a haze that layers the skyline at dawn.
+      const m = minutesNow(clock.elapsedTime);
+      const k = smoothstep(590, 650, m);
+      const haze = smoothstep(700, 780, m);
+      fog.near = 1000 + (3 - 1000) * k + (40 - 3) * haze * k;
+      fog.far = 3000 + (115 - 3000) * k + (560 - 115) * haze * k;
+      fog.color.copy(scene.background).lerp(MIST, 0.35 * k * (1 - haze));
+    }
   });
   return (
     <>
-      <Block at={[150, -0.05, 0]} size={[500, 0.1, 400]} />
+      <Block at={[150, -0.05, 250]} size={[900, 0.1, 900]} material={verge} />
+      <fog ref={mist} attach="fog" args={['#05060a', 1000, 3000]} />
+      <Dog />
       <Lane />
       <hemisphereLight ref={sky} groundColor="#404048" intensity={2.5} />
       {WAYPOINTS.map((w) => {

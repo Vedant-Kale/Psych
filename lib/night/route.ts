@@ -18,8 +18,8 @@ export const WAYPOINTS: readonly Waypoint[] = [
   { at: 180, place: 'bar', eye: [91.4, 1.4, -32.4], target: [91.9, 1.1, -34.3], sky: '#05060a' },
   { at: 330, place: 'street', eye: [132, 1.3, -37.2], target: [134.4, 0.95, -40.9], sky: '#05060a' },
   { at: 420, place: 'desk', eye: [160.15, 4.95, -43.3], target: [160.35, 4.4, -45.1], sky: '#05060a' },
-  { at: 660, place: 'river', eye: [200, 1.6, -10], target: [205, 1, -4], sky: '#2a3140' },
-  { at: 780, place: 'dawn', eye: [225, 6, 0], target: [300, 40, 120], sky: '#f0a060' },
+  { at: 660, place: 'river', eye: [203, 1.55, -4.3], target: [213, 0.5, -1], sky: '#2a3140' },
+  { at: 780, place: 'dawn', eye: [222, 1.25, -1.15], target: [231, 11, 100], sky: '#f0a060' },
 ];
 
 const vec = (a: readonly [number, number, number]) => new THREE.Vector3(...a);
