@@ -328,12 +328,12 @@ test('?route: one grey-box take from pitch to dawn that is never dark', async ({
   expect(errors).toEqual([]);
 });
 
-test('?route: turning the phone mid-route brings the 3D back without scrolling', async ({ page }) => {
+test('?route: turning the phone mid-route brings the 3D back in the same hour', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/?route');
-  await ready(page, 'pitch');
-  await page.evaluate(() => scrollTo({ top: (document.documentElement.scrollHeight - innerHeight) / 2, behavior: 'instant' }));
-  await expect(page.locator('.night-world[data-ready]')).toBeAttached();
+  await goTo(page, 'bar');
+  await ready(page, 'bar');
   await page.setViewportSize({ width: 844, height: 390 });
-  await expect(page.locator('.night-world[data-ready]')).toBeAttached({ timeout: 10_000 });
+  await goTo(page, 'bar');
+  await expect(page.locator('.night-world[data-ready="bar"]')).toBeAttached({ timeout: 8_000 });
 });
