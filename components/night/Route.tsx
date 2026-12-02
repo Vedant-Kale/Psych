@@ -9,7 +9,7 @@ import { clockAt } from '@/lib/night/clock';
 import { hours } from '@/lib/night/hours';
 import { routeAt, skyAt } from '@/lib/night/route';
 import { frameRate } from './frameRate';
-import { GreyBox } from './GreyBox';
+import { World3D } from './World3D';
 import { nightProgress } from './scroll';
 import type { Props } from './Scenes';
 
@@ -65,7 +65,7 @@ export default function Route(props: Props) {
       style={{ pointerEvents: 'none' }}
     >
       <Glide {...props} focus={focus} />
-      <GreyBox />
+      <World3D />
       {tier !== 'low' && (
         <EffectComposer multisampling={tier === 'high' ? 4 : 2}>
           <DepthOfField ref={focus} target={[0, 0, 0]} worldFocusRange={2.5} bokehScale={1.6} />

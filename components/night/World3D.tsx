@@ -17,7 +17,7 @@ import { Dawn } from './places/Dawn';
 import { ARMBAND_ON_BENCH, RAIL_BAND, RIVER_LAMP, River } from './places/River';
 import { minutesNow, smoothstep } from './places/shared';
 
-// Plain stand-ins for each place, so the camera's route can be felt before any art exists.
+// The one shared box and grey material, used by the few plain blocks the places still lean on.
 const box = new THREE.BoxGeometry(1, 1, 1);
 const grey = new THREE.MeshStandardMaterial({ color: '#8a8a8a', roughness: 1 });
 // The world's ground is a dark verge of path, park and river bank, so it never shows as a grey band at the horizon.
@@ -54,7 +54,7 @@ const MIST = new THREE.Color('#8896a8');
 
 const PLACES = { pitch: Pitch, tram: Tram, bar: Bar, street: Street, desk: Desk, river: River, dawn: Dawn };
 
-export function GreyBox() {
+export function World3D() {
   useEnvironment();
   const sky = useRef<THREE.HemisphereLight>(null);
   const mist = useRef<THREE.Fog>(null);

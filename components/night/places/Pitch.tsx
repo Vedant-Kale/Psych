@@ -164,7 +164,7 @@ const lampItems: Item[][] = TOWERS.map(([x, z]) => {
 
 /** The technical-area bench just inside the east touchline, nearest the tram stop, its long side along z and its front facing east. */
 const BENCH: V3 = [15.1, 0, -1.4];
-/** Where GreyBox rests the armband: on the front slat, beside the bag. */
+/** Where World3D rests the armband: on the front slat, beside the bag. */
 export const ARMBAND_SPOT: V3 = [15.2, 0.45, -1.15];
 const BENCH_TOP = 0.45;
 const slats: Item[] = [[0, 0.1], [0, -0.1]].map(([x, z]) => ({ p: [x!, BENCH_TOP - 0.02, z!], s: [3.0, 0.04, 0.17] }));
@@ -190,6 +190,7 @@ export function Pitch() {
       lamps: TOWERS.map(() => new THREE.MeshStandardMaterial({ color: '#222222', emissive: '#fff1d2', emissiveIntensity: LAMP_ON })),
     };
   }, [gl]);
+  const live = useRef(lamps);
   useEffect(
     () => () => {
       tex?.dispose();
@@ -207,7 +208,7 @@ export function Pitch() {
     for (let i = 0; i < 4; i++) {
       const goal = i < on ? 1 : 0;
       st.level[i] = st.started ? THREE.MathUtils.damp(st.level[i]!, goal, 5, Math.min(delta, 0.05)) : goal;
-      lamps[i]!.emissiveIntensity = LAMP_OFF + (LAMP_ON - LAMP_OFF) * st.level[i]!;
+      live.current[i]!.emissiveIntensity = LAMP_OFF + (LAMP_ON - LAMP_OFF) * st.level[i]!;
       sum += st.level[i]!;
     }
     st.started = true;
