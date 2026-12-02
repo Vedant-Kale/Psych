@@ -3,11 +3,12 @@
 import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import * as THREE from 'three';
-import { NIGHT_MINUTES } from '@/lib/night/clock';
-import { WAYPOINTS, routeAt } from '@/lib/night/route';
+import { WAYPOINTS } from '@/lib/night/route';
 import { useEnvironment } from './kit';
-import { Armband, CoffeeCup, Laptop } from './Objects';
+import { Armband, CoffeeCup } from './Objects';
 import { Bar, ARMBAND_IN_POCKET } from './places/Bar';
+import { ARMBAND_ON_DESK, Desk, LAMP_LIGHT } from './places/Desk';
+import { Lane } from './places/Lane';
 import { ARMBAND_SPOT, Pitch } from './places/Pitch';
 import { ARMBAND_ON_STEP, Street } from './places/Street';
 import { Tram } from './places/Tram';
@@ -16,7 +17,6 @@ import { Tram } from './places/Tram';
 const box = new THREE.BoxGeometry(1, 1, 1);
 const grey = new THREE.MeshStandardMaterial({ color: '#8a8a8a', roughness: 1 });
 const water = new THREE.MeshStandardMaterial({ color: '#1a2633', roughness: 1 });
-const glow = new THREE.MeshStandardMaterial({ color: '#222', emissive: '#ffd9a0', emissiveIntensity: 3 });
 
 type V3 = [number, number, number];
 type BoxProps = { at: V3; size: V3; material?: THREE.Material; rotate?: V3 };
@@ -24,17 +24,6 @@ type BoxProps = { at: V3; size: V3; material?: THREE.Material; rotate?: V3 };
 function Block({ at, size, material = grey, rotate }: BoxProps) {
   return <mesh geometry={box} material={material} position={at} scale={size} rotation={rotate} />;
 }
-
-const Desk = () => (
-  <>
-    {/* An open loft: floor, ceiling and back wall only, so the take comes in from the street and leaves for the river through glass. */}
-    <Block at={[160, 3.75, -42]} size={[8, 0.1, 8]} />
-    <Block at={[160, 7.05, -42]} size={[8, 0.1, 8]} />
-    <Block at={[160, 5.4, -46]} size={[8, 3.2, 0.1]} />
-    <Block at={[160, 4.4, -43.5]} size={[2.2, 0.08, 1]} />
-    <Laptop position={[160, 4.44, -43.4]} />
-  </>
-);
 
 const River = () => (
   <>
@@ -60,24 +49,6 @@ const Dawn = () => (
 );
 
 
-/** Lamp posts beside the walk down from the desk to the river (02:00 to 04:40), so that stretch of the night is never a dark void. */
-const LANE = [480, 520, 560, 600, 640].map((m) => {
-  const { eye } = routeAt(m / NIGHT_MINUTES);
-  return { x: eye.x + 3, z: eye.z - 2, lit: m === 520 || m === 600 };
-});
-
-const Lane = () => (
-  <>
-    {LANE.map(({ x, z, lit }) => (
-      <group key={`${x}${z}`}>
-        <Block at={[x, 2, z]} size={[0.12, 4, 0.12]} />
-        <Block at={[x, 4.05, z]} size={[0.5, 0.12, 0.5]} material={glow} />
-        {lit && <pointLight position={[x, 3.8, z]} color="#ffd9a0" intensity={40} distance={20} decay={2} />}
-      </group>
-    ))}
-  </>
-);
-
 /** Where the armband rests: on a surface near the target, else on the ground below it. */
 const ARMBAND_AT: Partial<Record<(typeof WAYPOINTS)[number]['place'], V3>> = {
   pitch: ARMBAND_SPOT, // on the team bench
@@ -85,7 +56,7 @@ const ARMBAND_AT: Partial<Record<(typeof WAYPOINTS)[number]['place'], V3>> = {
   street: ARMBAND_ON_STEP,
   dawn: [300, 0, 120],
   bar: ARMBAND_IN_POCKET.position, // tucked in the apron's pocket
-  desk: [160.4, 4.44, -43.3],
+  desk: ARMBAND_ON_DESK,
   river: [204.6, 0.04, -4.3],
 };
 
@@ -93,7 +64,10 @@ const ARMBAND_AT: Partial<Record<(typeof WAYPOINTS)[number]['place'], V3>> = {
 const ARMBAND_POSE: Partial<Record<(typeof WAYPOINTS)[number]['place'], { rotation: V3; scale: V3 }>> = { bar: ARMBAND_IN_POCKET };
 
 /** Where a waypoint's own light sits when above the target would be wrong (the street target is a metre from a wall). */
-const LIGHT_AT: Partial<Record<(typeof WAYPOINTS)[number]['place'], V3>> = { street: [131.6, 3.4, -37.6] };
+const LIGHT_AT: Partial<Record<(typeof WAYPOINTS)[number]['place'], V3>> = { street: [131.6, 3.4, -37.6], desk: LAMP_LIGHT };
+
+/** Places whose own light should be softer than the default. */
+const LIGHT_LEVEL: Partial<Record<(typeof WAYPOINTS)[number]['place'], number>> = { desk: 6 };
 
 const PLACES = { pitch: Pitch, tram: Tram, bar: Bar, street: Street, desk: Desk, river: River, dawn: Dawn };
 
@@ -114,7 +88,7 @@ export function GreyBox() {
           <group key={w.place}>
             <Place />
             {/* Above what the camera looks at, not on the camera, so the near ground never glares. */}
-            <pointLight position={LIGHT_AT[w.place] ?? [w.target[0], w.target[1] + 1.8, w.target[2]]} color="#ffd9a0" intensity={30} distance={25} decay={2} />
+            <pointLight position={LIGHT_AT[w.place] ?? [w.target[0], w.target[1] + 1.8, w.target[2]]} color="#ffd9a0" intensity={LIGHT_LEVEL[w.place] ?? 30} distance={25} decay={2} />
             <Armband position={ARMBAND_AT[w.place] ?? [...w.target]} {...ARMBAND_POSE[w.place]} />
           </group>
         );

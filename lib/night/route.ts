@@ -17,7 +17,7 @@ export const WAYPOINTS: readonly Waypoint[] = [
   { at: 90, place: 'tram', eye: [27.8, 1.5, -11.6], target: [31.4, 1.3, -17.4], sky: '#1a1530' },
   { at: 180, place: 'bar', eye: [91.4, 1.4, -32.4], target: [91.9, 1.1, -34.3], sky: '#05060a' },
   { at: 330, place: 'street', eye: [132, 1.3, -37.2], target: [134.4, 0.95, -40.9], sky: '#05060a' },
-  { at: 420, place: 'desk', eye: [160, 5.4, -40], target: [160, 4.9, -42], sky: '#05060a' },
+  { at: 420, place: 'desk', eye: [160.5, 4.9, -42.3], target: [160.4, 4.55, -45.3], sky: '#05060a' },
   { at: 660, place: 'river', eye: [200, 1.6, -10], target: [205, 1, -4], sky: '#2a3140' },
   { at: 780, place: 'dawn', eye: [225, 6, 0], target: [300, 40, 120], sky: '#f0a060' },
 ];

@@ -120,9 +120,9 @@ export function Armband(props: Placed) {
 
 /* ----------------------------------- Apron ----------------------------------- */
 
-const canvasMaterial = new THREE.MeshStandardMaterial({ color: '#2f2a25', roughness: 1, vertexColors: true, side: THREE.DoubleSide, bumpMap: fabric.bumpMap, bumpScale: 0.6 });
+const canvasMaterial = new THREE.MeshStandardMaterial({ color: '#4d443a', roughness: 1, vertexColors: true, side: THREE.DoubleSide, bumpMap: fabric.bumpMap, bumpScale: 0.6 });
 const pocketMaterial = canvasMaterial.clone();
-pocketMaterial.color.set('#3a342d');
+pocketMaterial.color.set('#5c5246');
 const strapMaterial = new THREE.MeshStandardMaterial({ color: '#4a4036', roughness: 0.95 });
 
 /** The cloth hangs in soft vertical folds. */
