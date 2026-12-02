@@ -81,10 +81,10 @@ class Stitch extends THREE.Curve<THREE.Vector3> {
 const stitchGeometries = [0.024, 0.0185].map((rc) => new THREE.TubeGeometry(new Stitch(rc), 56, 0.0006, 5));
 const stitchMaterial = new THREE.MeshStandardMaterial({ color: '#5a3510', roughness: 1 });
 
-/** Short loose threads standing off the top and bottom hems, each a little different. */
-const FRAY = 160;
+/** A few short loose threads on the top edge only. */
+const FRAY = 28;
 const frayMaterial = new THREE.MeshStandardMaterial({ color: '#d9a04a', roughness: 1 });
-const frayGeometry = new THREE.BoxGeometry(0.0006, 1, 0.0005);
+const frayGeometry = new THREE.BoxGeometry(0.0009, 1, 0.0004);
 
 export function Armband(props: Placed) {
   const fray = useRef<THREE.InstancedMesh>(null);
@@ -95,12 +95,11 @@ export function Armband(props: Placed) {
     const d = new THREE.Object3D();
     for (let i = 0; i < FRAY; i++) {
       const phi = (rand() * 2 - 1) * AB_OPEN * 0.97;
-      const top = i % 2 === 0;
-      const len = 0.003 + rand() * rand() * 0.008;
-      const y = (top ? 1 : -1) * (AB_H / 2 + len * 0.35); // threads stick out past the cut edge and overlap into the cloth
+      const len = 0.004 + rand() * 0.006;
+      const y = AB_H / 2 + len * 0.1; // threads stick out past the cut edge and overlap into the cloth
       const r = bandR(phi, y) + (rand() - 0.5) * 0.0016;
       d.position.set(r * Math.sin(phi), y, r * Math.cos(phi));
-      d.rotation.set((rand() - 0.5) * 1.1, phi, (rand() - 0.5) * 0.9);
+      d.rotation.set(0, phi, (rand() < 0.5 ? -1 : 1) * (0.9 + rand() * 0.5)); // loose threads lying over the cloth, not standing
       d.scale.set(1, len, 1);
       d.updateMatrix();
       m.setMatrixAt(i, d.matrix);
@@ -153,7 +152,7 @@ const apronStrap = new THREE.TorusGeometry(0.125, 0.006, 6, 28, Math.PI).scale(1
 // Three folds stacked and not quite aligned, so the edge reads as layered cloth.
 const foldedLayer = wear(new RoundedBoxGeometry(0.32, 0.017, 0.24, 4, 0.0065), (x, y, z) => 0.85 + 0.15 * Math.sin(x * 21 + z * 17) - 0.08 * Math.max(0, -z * 6));
 const FOLDS: [number, number, number][] = [[0, 0, 0], [0.006, 0.012, -0.05], [-0.004, -0.008, 0.07]]; // x, z, yaw
-const foldedPocket = new RoundedBoxGeometry(0.15, 0.006, 0.09, 2, 0.002);
+const foldedPocket = wear(new RoundedBoxGeometry(0.15, 0.006, 0.09, 2, 0.002), (x, y, z) => 1.05 + 0.1 * Math.sin(x * 40 + z * 25));
 const foldedStrap = new THREE.TorusGeometry(0.07, 0.006, 6, 24, Math.PI * 1.6).scale(1, 1, 0.5);
 
 /** Dark canvas apron, hung by its neck strap (origin at the top of the strap) or `folded` flat on a counter (origin at its base). */
@@ -170,7 +169,7 @@ export function Apron({ folded = false, ...props }: Placed & { folded?: boolean 
         </>
       ) : (
         <group position={[0, -0.125, 0]}>
-          <mesh geometry={apronStrap} material={strapMaterial} position={[0, 0.225, 0.004]} />
+          <mesh geometry={apronStrap} material={strapMaterial} position={[0, 0, 0.004]} />
           <mesh geometry={apronCloth} material={canvasMaterial} position={[0, -0.35, 0]} />
           <mesh geometry={apronPocket} material={pocketMaterial} position={[0, -0.35, 0.004]} />
         </group>
@@ -236,7 +235,13 @@ const lapBezel = new THREE.PlaneGeometry(0.304, 0.209).rotateX(Math.PI / 2);
 const lapDisplay = new THREE.PlaneGeometry(0.29, 0.185).rotateX(Math.PI / 2);
 const darkMetal = new THREE.MeshStandardMaterial({ color: '#17181b', roughness: 0.6, metalness: 0.4 });
 const padMaterial = new THREE.MeshStandardMaterial({ color: '#a4a7ad', roughness: 0.28, metalness: 1 });
-const keyMaterial = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.5 });
+const keyMaterial = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.55 });
+// Worn keys are the brighter instances: polished smooth and a little metallic, in the same single instanced mesh.
+keyMaterial.onBeforeCompile = (sh) => {
+  sh.fragmentShader = sh.fragmentShader
+    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(0.55, 0.12, step(0.1, vColor.r));')
+    .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor = mix(0.0, 0.3, step(0.1, vColor.r));');
+};
 const bezelMaterial = new THREE.MeshBasicMaterial({ color: '#040405', toneMapped: false });
 
 /** Key cells: x, z in metres and width, plus whether this key is worn shiny. */
@@ -290,16 +295,15 @@ function drawCode() {
 
 /** Silver laptop, lid open at 110 degrees, no logo; the keys under his hands have gone shiny. */
 export function Laptop(props: Placed) {
-  const keys = useRef<THREE.InstancedMesh>(null);
   const code = useMemo(drawCode, []);
-  const display = useMemo(() => new THREE.MeshBasicMaterial({ map: code, toneMapped: false }), [code]);
+  const display = useMemo(() => new THREE.MeshBasicMaterial({ map: code, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), [code]);
   useEffect(() => () => { code.dispose(); display.dispose(); }, [code, display]);
-  useEffect(() => {
-    const m = keys.current;
+  // Set up at attach, before the first render, so the material compiles with per-key colour.
+  const placeKeys = (m: THREE.InstancedMesh | null) => {
     if (!m) return;
     const d = new THREE.Object3D();
-    const dark = new THREE.Color(0.07, 0.07, 0.08);
-    const shiny = new THREE.Color(0.2, 0.2, 0.215);
+    const dark = new THREE.Color(0.02, 0.02, 0.025);
+    const shiny = new THREE.Color(0.17, 0.17, 0.18);
     KEYS.forEach(([x, z, w, worn], i) => {
       d.position.set(x, LH + 0.0006 + 0.00125, z);
       d.scale.set(w, 1, 0.0165);
@@ -307,25 +311,23 @@ export function Laptop(props: Placed) {
       m.setMatrixAt(i, d.matrix);
       m.setColorAt(i, worn ? shiny : dark);
     });
-    m.instanceMatrix.needsUpdate = true;
-    m.instanceColor!.needsUpdate = true;
-  }, []);
+  };
   const hinge: V3 = [0, LH + 0.003, -LD / 2 + 0.002];
   return (
     <Group {...props}>
       <mesh geometry={lapBase} material={silver} position={[0, LH / 2, 0]} />
       <mesh geometry={lapWell} material={darkMetal} position={[0, LH + 0.0003, -0.03]} />
-      <instancedMesh ref={keys} args={[lapKey, keyMaterial, KEYS.length]} position={[0, 0, -0.0]} />
+      <instancedMesh ref={placeKeys} args={[lapKey, keyMaterial, KEYS.length]} />
       <mesh geometry={lapPad} material={padMaterial} position={[0, LH + 0.0004, 0.072]} />
       <mesh geometry={lapHinge} material={darkMetal} position={hinge} />
       {/* Lid pivots at the back edge; local +z runs up the lid. */}
       <group position={hinge} rotation={[(-110 * Math.PI) / 180, 0, 0]}>
         <mesh geometry={lapLid} material={silver} position={[0, 0, LD / 2]} />
-        <mesh geometry={lapBezel} material={bezelMaterial} position={[0, -0.0032, LD / 2]} />
-        <mesh geometry={lapDisplay} material={display} position={[0, -0.0034, LD / 2 + 0.004]} />
+        <mesh geometry={lapBezel} material={bezelMaterial} position={[0, -0.0036, LD / 2]} />
+        <mesh geometry={lapDisplay} material={display} position={[0, -0.0042, LD / 2 + 0.004]} />
       </group>
       {/* The screen throws a little cool light onto the keys. */}
-      <pointLight position={[0, 0.12, 0.05]} color="#9fc8ff" intensity={0.12} distance={1} decay={2} />
+      <pointLight position={[0, 0.12, 0.05]} color="#9fc8ff" intensity={0.05} distance={1} decay={2} />
     </Group>
   );
 }
