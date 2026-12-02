@@ -190,7 +190,7 @@ export function Pitch() {
       lamps: TOWERS.map(() => new THREE.MeshStandardMaterial({ color: '#222222', emissive: '#fff1d2', emissiveIntensity: LAMP_ON })),
     };
   }, [gl]);
-  const live = useRef(lamps);
+  const live = useRef(lamps); // per-frame writes go through a ref, not the memoised value
   useEffect(
     () => () => {
       tex?.dispose();

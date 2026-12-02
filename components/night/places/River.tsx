@@ -127,7 +127,7 @@ function Water() {
     () => new THREE.MeshStandardMaterial({ color: NIGHT_WATER, emissive: NIGHT_GLOW, roughness: 0.32, metalness: 0, normalMap: map, normalScale: new THREE.Vector2(0.2, 0.2) }),
     [map],
   );
-  const live = useRef({ map, mat });
+  const live = useRef({ map, mat }); // per-frame writes go through a ref, not the memoised value
   useEffect(() => () => { map?.dispose(); mat.dispose(); }, [map, mat]);
   // Only the texture offset moves (and two colours warm toward sunrise): no allocation, no new uniforms.
   useFrame(({ clock }, delta) => {
