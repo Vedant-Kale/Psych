@@ -6,7 +6,6 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { dogGait, dogHere } from '@/lib/night/beats';
 import { NIGHT_MINUTES } from '@/lib/night/clock';
-import { routeAt } from '@/lib/night/route';
 import { at, minutesNow, part, smoothstep } from './places/shared';
 
 /**
@@ -66,7 +65,7 @@ const fur = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.95, 
 /** The dog stays ahead of him and a little to the left, by this much (metres). */
 const AHEAD = 5;
 const LEFT = 0.55;
-const GROUND = 0.06;
+const GROUND = 0.075;
 /** The promenade rail is at z = -0.3: never walk the dog into the river. */
 const BANK_Z = -1.9;
 
@@ -76,7 +75,7 @@ const heading = new THREE.Vector3(0, 0, 1);
 const want = new THREE.Vector3();
 const view = new THREE.Vector3();
 const last = new THREE.Vector3();
-const eye = new THREE.Vector3();
+const path = { a: 0 };
 
 export function Dog() {
   const root = useRef<THREE.Group>(null);
@@ -102,37 +101,46 @@ export function Dog() {
     const m = minutesNow(t);
     const p = m / NIGHT_MINUTES;
     g.visible = dogHere(p); // meshes only: lights are never toggled
-    if (!g.visible) return;
-
-    // He walks along the route, so the dog's heading is the route's heading; it keeps its last one while he stands still.
-    const a = routeAt(Math.min(p, 0.995)).eye;
-    const b = routeAt(Math.min(p + 0.005, 1)).eye;
-    want.set(b.x - a.x, 0, b.z - a.z);
-    if (want.lengthSq() > 1e-6) {
-      want.normalize();
-      view.set(0, 0, -1).applyQuaternion(camera.quaternion);
-      const path = Math.atan2(want.x, want.z);
-      const turn = Math.atan2(Math.sin(Math.atan2(view.x, view.z) - path), Math.cos(Math.atan2(view.x, view.z) - path));
-      const to = path + THREE.MathUtils.clamp(turn, -BIAS, BIAS) * (1 - smoothstep(716, 750, m));
-      want.set(Math.sin(to), 0, Math.cos(to));
-      heading.lerp(want, 1 - Math.exp(-5 * Math.min(delta, 0.1))).normalize();
+    if (!g.visible) {
+      state.current.ready = false;
+      state.current.speed = 0;
+      return;
     }
+
+    // He walks forward, so the dog's heading is the camera's own motion (flipped if he scrolls back); it keeps its last heading while he stands still.
+    const st = state.current;
+    view.set(0, 0, -1).applyQuaternion(camera.quaternion);
+    const seen = Math.atan2(view.x, view.z);
+    if (!st.ready) {
+      last.copy(camera.position); // first visible frame: no stride spike
+      path.a = seen;
+      heading.set(Math.sin(seen), 0, Math.cos(seen));
+    }
+    want.set(camera.position.x - last.x, 0, camera.position.z - last.z);
+    if (want.lengthSq() > 1e-8) {
+      want.normalize();
+      const moved = Math.atan2(want.x, want.z);
+      const back = Math.cos(moved - path.a) < 0; // scrolling back: keep facing the way he was walking
+      path.a = back ? moved + Math.PI : moved;
+    }
+    const turn0 = Math.atan2(Math.sin(seen - path.a), Math.cos(seen - path.a));
+    const to = path.a + THREE.MathUtils.clamp(turn0, -BIAS, BIAS) * (1 - smoothstep(716, 750, m));
+    want.set(Math.sin(to), 0, Math.cos(to));
+    heading.lerp(want, 1 - Math.exp(-5 * Math.min(delta, 0.1))).normalize();
 
     // At about 05:30 it looks back up at him and leans in.
     const look = smoothstep(664, 684, m) * (1 - smoothstep(698, 718, m));
-    const ahead = AHEAD - 0.5 * look;
-    const left = LEFT - 0.2 * look;
+    const ahead = AHEAD - 1.1 * look;
+    const left = LEFT - 0.3 * look;
     const x = camera.position.x + heading.x * ahead + heading.z * left;
     let z = camera.position.z + heading.z * ahead - heading.x * left;
     if (x > 186 && z > BANK_Z) z = BANK_Z;
 
     // How fast he is walking, smoothed, decides how much of a trot it is.
-    eye.copy(camera.position);
-    const s = state.current;
-    if (s.ready) s.speed += (Math.min(last.distanceTo(eye) / Math.max(delta, 1e-3), 3) - s.speed) * (1 - Math.exp(-6 * delta));
-    s.ready = true;
-    last.copy(eye);
-    const stride = smoothstep(0.05, 0.8, s.speed);
+    st.speed += (Math.min(last.distanceTo(camera.position) / Math.max(delta, 1e-3), 3) - st.speed) * (1 - Math.exp(-6 * delta));
+    st.ready = true;
+    last.copy(camera.position);
+    const stride = smoothstep(0.05, 0.8, st.speed);
 
     const gait = dogGait(t);
     const phase = (Math.PI * 2 * t) / 0.5;
@@ -143,21 +151,22 @@ export function Dog() {
     const lx = dx * Math.cos(yaw) - dz * Math.sin(yaw);
     const lz = dx * Math.sin(yaw) + dz * Math.cos(yaw);
     const toward = Math.atan2(lx, lz);
-    const turn = THREE.MathUtils.clamp(toward, -2.2, 2.2);
-    yaw += look * turn * 0.45;
+    const turn = THREE.MathUtils.clamp(toward, -2.6, 2.6);
+    yaw += look * turn * 1.0;
     g.position.set(x, GROUND + gait.bob * (0.35 + 0.65 * stride), z);
     g.rotation.y = yaw;
     g.rotation.z = look * -0.05 * Math.sign(lx); // a lean toward him
 
-    legs.current.forEach((leg, i) => {
+    for (let i = 0; i < 4; i++) {
+      const leg = legs.current[i];
       if (leg) leg.rotation.x = legPivots[i]!.sign * 0.55 * stride * Math.sin(phase);
-    });
-    if (tail.current) tail.current.rotation.y = gait.tail * (1.1 + look * 0.5);
+    }
+    if (tail.current) tail.current.rotation.y = gait.tail * (1.1 + look * 0.6);
     // Head: a gentle tilt as it trots; looks back and up at him when it is time.
-    const lookYaw = THREE.MathUtils.clamp(turn * (1 - 0.45), -1.15, 1.15);
+    const lookYaw = THREE.MathUtils.clamp(turn * 0.1, -1.2, 1.2);
     const horizontal = Math.hypot(lx, lz);
-    const lookUp = THREE.MathUtils.clamp(Math.atan2(camera.position.y - (GROUND + 0.7), Math.max(horizontal, 0.5)) + 0.2, 0, 0.75);
-    h.rotation.set(-look * lookUp, look * lookYaw, gait.head * (1 - look * 0.8), 'YXZ');
+    const lookUp = THREE.MathUtils.clamp(Math.atan2(camera.position.y - (GROUND + 0.7), Math.max(horizontal, 0.5)) + 0.3, 0, 0.95);
+    h.rotation.set(-look * lookUp, look * lookYaw, gait.head * (1 - look) + look * 0.3 * Math.sign(lx || 1), 'YXZ');
   });
 
   return (

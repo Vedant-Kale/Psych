@@ -113,7 +113,7 @@ const PROJECT_LIGHTS: V3[] = (() => {
     [CURVED.x - 3, 62, CURVED.z - CURVED.rz - 1.2],
   ];
   const tall = fill.filter((f) => f.s[1] > 40 && f.p[2] > 110 && Math.abs(bearing(f.p[0], f.p[2]) - 4) < 12);
-  for (const k of [0, Math.floor(tall.length / 2), tall.length - 1]) {
+  for (const k of new Set([0, Math.floor(tall.length / 2), tall.length - 1])) {
     const f = tall[k];
     if (f) out.push([f.p[0] + (k % 2 ? 2 : -2), f.s[1] * 0.62, f.p[2] - f.s[2] / 2 - 1]);
   }
@@ -140,6 +140,7 @@ const bank: Item[] = [
 ];
 const groundMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.92 });
 
+const postMat = new THREE.MeshStandardMaterial({ color: '#1c2420', roughness: 0.5, metalness: 0.7 });
 const BRIDGES = [{ x: 195 }, { x: 258 }];
 const bridgeBits: Item[] = [];
 const bridgeGirders: Item[] = [];
@@ -282,7 +283,7 @@ export function Dawn() {
       <Instances geometry={unitBox} material={bridgeMat} items={bridgeBits} />
       <Instances geometry={barGeo} material={girderMat} items={bridgeGirders} />
       <Instances geometry={unitBox} material={glowWarm} items={[...farLamps, ...bridgeLamps]} />
-      <Instances geometry={unitBox} material={bridgeMat} items={farPosts} />
+      <Instances geometry={unitBox} material={postMat} items={farPosts} />
       <mesh geometry={landmarks} material={landmarkMat} />
       <mesh geometry={crownGeo} material={crownMat} />
       <Instances geometry={unitBox} material={fillMat} items={fill} />
