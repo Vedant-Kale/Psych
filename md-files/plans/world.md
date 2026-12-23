@@ -8,7 +8,7 @@ Replaces the One Night route plans (night-story, parts 1 and 2). Spec: [Design](
 
 - $0, no card, no paid generation credits. The character comes from VRoid Studio (free); world assets from Blender.
 - Every zone page is a real, server-rendered or static route that works without JavaScript for the content.
-- Real facts only on signs and pages; no invented roles, dates or hobbies. Delaware North appears only as "hired, starting soon" until the owner sends details.
+- Real facts only on signs and pages; no invented roles, dates or hobbies. Delaware North shows only the venues and start month the owner gave (MCG, Marvel Stadium, January 2027); no title until sent.
 - No brand marks on signs or clothing; no other people, no dog.
 - The world never blocks the 2D page: it loads after first paint, lazily, and falls back to a still image per zone.
 - Budgets (set in W2, checked in CI): compressed 3D assets, draw calls, triangle count. Measured on a mid-range Android, not guessed.

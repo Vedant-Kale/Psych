@@ -16,7 +16,7 @@ roles:
     kind: events
   - title: Ushering and ticketing at Melbourne venues and stadiums
     kind: events
-  - title: 'Delaware North: hired, starting soon'
+  - title: 'Delaware North at Melbourne Cricket Ground and Marvel Stadium, starting January 2027'
     kind: hospitality
 skills:
   - name: Row-level security in Postgres
