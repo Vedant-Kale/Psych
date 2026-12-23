@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Build PSYCH, an immersive 3D narrative portfolio with a grounded AI bartender, from foundation to public launch, at $0.
+**Goal:** Build PSYCH, a recruiter-ready portfolio (themed 2D pages per zone, entered through a miniature anime 3D world) with a grounded AI, The Order, from foundation to public launch, at $0. Direction changed 2026-12-23 (decisions #37–#46); the world plan is [plans/world.md](plans/world.md).
 
-**Architecture:** A Next.js static export (every page pre-built from MDX in git) served as Cloudflare static assets, with one Hono Worker handling `/api/*` (The Order) backed by Workers AI and D1. The 3D experience is one persistent React Three Fiber canvas. See [Architecture](Architecture.md).
+**Architecture:** A Next.js static export (every page pre-built from MDX in git) served as Cloudflare static assets, with one Hono Worker handling `/api/*` (The Order) backed by Workers AI and D1. The miniature world (phase 2) is one React Three Fiber canvas loaded after the 2D page. See [Architecture](Architecture.md).
 
 **Tech Stack:** Node 24, Next.js 16 (static export), React 19, TypeScript strict, Tailwind v4, three.js + R3F + drei, Spark, GSAP + Lenis, Content Collections + Zod, MiniSearch, d3-force-3d, Hono, Cloudflare Workers / Workers AI / D1 / Turnstile, Vitest, `@cloudflare/vitest-pool-workers`, Playwright + axe, Lighthouse CI, GitHub Actions. See [Technology](Technology.md).
 
@@ -59,14 +59,17 @@ M3–M8 get their own detailed plans (`md-files/plans/M<n>-*.md`) written at the
 | **M2** | The Order backend | `/api/order` meets every Global Constraint; evals pass |
 | **M5.1** | Order v2: true answers | Stories and profile indexed; answer shapes; exits on every result; no dead ends |
 | **M5.2** | Order v2: learns, then launches | Signals, simulator, gap report, learned ranking, staging beta; AI back on only when launch gates pass |
-| M3 | One Night | All five hours in 3D, clock, camera arc, quality tiers, reduced motion; 21:00 as the first-person conversation scene with filmed loops (Design §10) |
+| **W1** | Phase 1: the 2D portfolio | Shared base and five zone skins (`/desk /pitch /venue /about /study`), plain hero landing, "Skip the world", roles and hobbies content, Lighthouse and a11y bar met. See plans/world.md |
+| **W2** | Phase 2: the world shell | Planet, rotation by scroll and arrows, zoom into a sign and back to the same object, still tier, one zone end to end (desk) |
+| **W3** | Zones, one per ticket | Pitch, venue, home, lecture hall; the anime character with costume changes; lighting blends |
+| ~~M3~~ | ~~One Night~~ | Superseded 2026-12-23 by W1–W3; PRs #109 and #111 closed, branches kept for reuse |
 | M4 | Mind Palace | Ink world from `graph.json`, node pages linked, ink-to-real transition |
 | M5 | The Order front end | Pour animation, receipt (tailored one-page résumé), house menu, keyboard and screen-reader paths |
-| M6 | Likeness and The Reveal | Frozen poses (18:00, dawn) and the 21:00 filmed loops integrated and graded; The Reveal |
+| M6 | The Reveal | Computed in the browser; after the world launches. Likeness work is dropped (decision #41) |
 | M7 | Content and launch | Launch content, quality bar passed on real devices, public |
 | M8 | Post-launch | Admin page, inquiries, domain, weekly content |
 
-M0 and M1 can run in parallel. M2 needs M1 Tasks 1–4. M3–M6 plans are written after M0.
+M0 and M1 can run in parallel. M2 needs M1 Tasks 1–4. M0's splat spikes are obsolete (no scans); their tickets are closed. M4–M8 get their own plans when reached.
 
 ---
 

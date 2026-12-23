@@ -81,3 +81,32 @@ gh pr merge --squash --delete-branch
 Tickets are GitHub issues labelled `ready-for-agent`. Work the **frontier**: any ticket whose blockers are all closed. Spikes (01–04) run alongside the foundation (05–10); The Order backend (11–16) follows ticket 09. Order v2 (#59–#71) starts with #59, #60 and #61, which have no blockers.
 
 The one exception to "PR for everything" was the bootstrap commit that created this repo: branch protection needs a `main` branch to protect.
+
+## Skill allocation
+
+One tool per job. A skill is loaded once, at the start of the ticket that needs it, never "just in case". Decision #46.
+
+| Job | Tool | Not used |
+|---|---|---|
+| Chat voice, commit messages | `caveman`, `caveman:caveman-commit` | its other skills |
+| Code size, reuse, PR diff review, milestone audit | `ponytail`, `ponytail:ponytail-review`, `ponytail:ponytail-audit` | `ponytail-debt/gain/help` |
+| Plan documents | `superpowers:writing-plans` | brainstorming (grilling is done) |
+| Tickets | owner runs `/mattpocock-skills:to-tickets` | |
+| Failing test first | `mattpocock-skills:tdd` | `superpowers:test-driven-development`, `ecc:tdd-workflow`, `ecc:tdd-guide` |
+| Done check | `superpowers:verification-before-completion` plus `npm run verify` | `ecc:verification-loop`, `ecc:quality-gate` |
+| Bugs | `superpowers:systematic-debugging` | |
+| Security | `ecc:security-review`, only when the worker, API, CSP, secrets or user input changes; CodeQL, gitleaks and Dependabot run in CI | |
+| 2D design and accessibility | `frontend-design:frontend-design`, `ecc:frontend-a11y` | style-system skills, `taste-skill`, `ecc:accessibility` |
+| 3D world | `build-threejs-scroll-worlds`; `3d-retina-resolution` only when tuning phone frame rate; Blender MCP for baking | `threejs`, the GSAP and scroll-storytelling skills |
+| Slowness | `ecc:react-performance` only for a real problem; Lighthouse and traces from the Chrome DevTools MCP | |
+| Browser checks | the repo's Playwright tests for end-to-end and screenshots | other browser tools |
+| Library API | Context7 (needs authorizing via `/mcp`) | |
+| Connectors | Gmail, only to email the owner when blocked | Notion, Drive, Calendar, Canva, Microsoft 365, Higgsfield, Expo, Remotion, LinkedIn, slides |
+
+**Caveman and ponytail do not mix.** `caveman` owns how I write to the owner in chat, and commit messages. It never touches code, docs, tickets or PR text, which are plain prose. `ponytail` owns the code and its test: whether to build, what to reuse, the smallest diff, and the review. Its "skipped or risk" line goes in the PR description. Neither reads the project docs; the ticket names what each needs. If they conflict: correctness first, then the smallest diff, then brevity; a clear reply beats a short one.
+
+No sub-agents unless the owner asks.
+
+## Phases (from 2026-12-23)
+
+Phase 1 (W1) builds the 2D portfolio on the final structure, then the world (W2, W3). Work happens on branches and merges to `main` only when a slice passes `npm run verify`, so the live site never breaks.
