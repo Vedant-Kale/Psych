@@ -10,7 +10,7 @@ test('venue leads with the zoo, stadium and hotel roles, then the usher roles', 
   expect(roles[2]).toContain('Garden State Hotel');
   expect(roles[2]).toContain('bartender');
   expect(roles.length).toBe(6);
-  expect(roles[5]).toBe('Delaware North at Melbourne Cricket Ground and Marvel Stadium, starting January 2027');
+  expect(roles[5]).toBe('Food and beverage attendant at Delaware North, Melbourne Cricket Ground and Marvel Stadium, starting January 2027');
 });
 
 test('venue links the bar and events posts', async ({ page }) => {
