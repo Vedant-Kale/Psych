@@ -1,31 +1,25 @@
-:root {
-  --ink: #0b0a08;
-  --paper: #ece6dc;
-  --muted: #b8afa2;
-  --amber: #f2b45a;
-  color-scheme: dark;
-}
+/* Colours come from the zone skin in skins.css. */
 * { box-sizing: border-box; }
 body {
   margin: 0;
   background: var(--ink);
   color: var(--paper);
-  font: 1.0625rem/1.65 system-ui, sans-serif;
+  font: 1.0625rem/1.65 var(--font-body), system-ui, sans-serif;
 }
 a { color: var(--amber); }
 a:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 .page { max-width: 42rem; margin: 0 auto; padding: 3rem 1.25rem; }
-.site-foot { max-width: 42rem; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; border-top: 1px solid #2a2620; }
+.site-foot { max-width: 42rem; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; border-top: 1px solid var(--line); }
 .site-foot nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
 body:has(.night-clock) .site-foot { padding-bottom: 7rem; }
 @media print { .site-foot { display: none; } }
 .meta { color: var(--muted); font-size: 0.9rem; margin: 0.25rem 0; }
-h1 { font-family: Georgia, serif; font-size: 2.25rem; line-height: 1.2; margin: 0.5rem 0; }
+h1 { font-family: var(--font-display), Georgia, serif; font-size: 2.25rem; line-height: 1.2; margin: 0.5rem 0; }
 .prose { margin-top: 2rem; }
-h2 { font-family: Georgia, serif; font-size: 1.4rem; margin: 2.5rem 0 0.75rem; }
+h2 { font-family: var(--font-display), Georgia, serif; font-size: 1.4rem; margin: 2.5rem 0 0.75rem; }
 .lead { font-size: 1.15rem; }
 .list { list-style: none; padding: 0; margin: 0; }
-.list > li { padding: 0.75rem 0; border-top: 1px solid #2a2620; }
+.list > li { padding: 0.75rem 0; border-top: 1px solid var(--line); }
 .list p { margin: 0.25rem 0; }
 .badge {
   display: inline-block;
@@ -34,7 +28,7 @@ h2 { font-family: Georgia, serif; font-size: 1.4rem; margin: 2.5rem 0 0.75rem; }
   border-radius: 999px;
   font: 0.8rem/1.6 ui-monospace, monospace;
 }
-.badge-live { color: #7fd19b; }
+.badge-live { color: var(--live); }
 .badge-building { color: var(--amber); }
 .badge-planned { color: var(--muted); }
 .skip {
@@ -80,7 +74,7 @@ h2 { font-family: Georgia, serif; font-size: 1.4rem; margin: 2.5rem 0 0.75rem; }
 .order-result { margin-top: 2.5rem; }
 .order-result h2:focus { outline: none; }
 .order-result h2:focus-visible { outline: 2px solid var(--amber); outline-offset: 4px; }
-.exits { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #2a2620; }
+.exits { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 .exits-question { font-family: Georgia, serif; font-size: 1.125rem; margin: 0.5rem 0; }
 .exits-chips { list-style: none; display: flex; gap: 0.5rem; flex-wrap: wrap; padding: 0; margin: 0.25rem 0 0; }
 .order-clarify { margin: 1rem 0; }
@@ -123,3 +117,9 @@ h2 { font-family: Georgia, serif; font-size: 1.4rem; margin: 2.5rem 0 0.75rem; }
 @keyframes pour-in { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 @media (prefers-reduced-motion: reduce) { .pour-band { animation: none; } }
 @media print { .pour { display: none; } }
+
+/* "Skip the world": the way past the 3D to the plain pages, on every page. */
+.skip-world { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1.25rem; max-width: 42rem; margin: 0 auto; padding: 0.75rem 1.25rem; border-bottom: 1px solid var(--line); }
+.skip-world strong { font-weight: 600; }
+.skip-world ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin: 0; padding: 0; list-style: none; }
+@media print { .skip-world { display: none; } }

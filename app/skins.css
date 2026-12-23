@@ -1,0 +1,55 @@
+/* One skin per zone: the zone's time of day sets four colours (ink = background, paper = text, muted, amber = accent)
+   plus line and live. The default is the desk at night; a page picks another with data-zone on its main element.
+   lib/skins.test.ts keeps every skin at WCAG AA. */
+:root {
+  --ink: #0b0a08;
+  --paper: #ece6dc;
+  --muted: #b8afa2;
+  --amber: #f2b45a;
+  --line: #2a2620;
+  --live: #7fd19b;
+  color-scheme: dark;
+}
+html:has([data-zone="pitch"]) {
+  --ink: #10261a;
+  --paper: #f4ecd2;
+  --muted: #b9c4a8;
+  --amber: #f3c14b;
+  --line: #234a33;
+  --live: #8fe0a8;
+}
+html:has([data-zone="venue"]) {
+  --ink: #0f2a2f;
+  --paper: #f1ebdd;
+  --muted: #b7c7c4;
+  --amber: #ff9a76;
+  --line: #1f4a52;
+  --live: #8fe0a8;
+}
+html:has([data-zone="about"]) {
+  --ink: #f6f1f5;
+  --paper: #1f2233;
+  --muted: #565a72;
+  --amber: #b4234f;
+  --line: #d9cfdc;
+  --live: #1d6b3a;
+  color-scheme: light;
+}
+html:has([data-zone="study"]) {
+  --ink: #eef4f7;
+  --paper: #14202b;
+  --muted: #4d5d6b;
+  --amber: #14598a;
+  --line: #cdd9e2;
+  --live: #1d6b3a;
+  color-scheme: light;
+}
+html:has([data-zone="facts"]) {
+  --ink: #ffffff;
+  --paper: #111111;
+  --muted: #4a4a4a;
+  --amber: #0b57d0;
+  --line: #d4d4d4;
+  --live: #1d6b3a;
+  color-scheme: light;
+}

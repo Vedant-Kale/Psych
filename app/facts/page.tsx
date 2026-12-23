@@ -18,7 +18,7 @@ export default function FactsPage() {
   const certificates = allCertificates();
 
   return (
-    <main className="page">
+    <main className="page" data-zone="facts">
       <h1>{me.name}</h1>
       <p className="lead">{me.headline}</p>
       <p className="meta">{me.location}</p>
