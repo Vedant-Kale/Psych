@@ -70,7 +70,10 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: site
-          path: out/
+          # The Worker bundle imports worker/generated/*.json, which the build writes.
+          path: |
+            out/
+            worker/generated/
           retention-days: 1
       - name: Record the staging D1 bookmark, then migrate
         if: env.CLOUDFLARE_API_TOKEN != ''
@@ -105,7 +108,7 @@ jobs:
         uses: actions/download-artifact@v7
         with:
           name: site
-          path: out/
+          path: .
       - name: Record the production D1 bookmark, then migrate
         if: env.CLOUDFLARE_API_TOKEN != ''
         run: |
