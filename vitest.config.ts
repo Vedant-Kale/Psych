@@ -5,7 +5,6 @@ const migrations = await readD1Migrations('worker/migrations');
 
 export default defineConfig({
   test: {
-    passWithNoTests: true,
     projects: [
       {
         test: {

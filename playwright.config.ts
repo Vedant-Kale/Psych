@@ -8,7 +8,11 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: { baseURL: `http://localhost:${port}` },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'pixel-7', use: { ...devices['Pixel 7'] } },
+    { name: 'iphone-15', use: { ...devices['iPhone 15'] } },
+  ],
   webServer: {
     command: `npx serve out -l ${port} --no-port-switching`,
     port,

@@ -1,35 +1,129 @@
 name: Deploy
 
+# Runs only after the CI workflow has finished green. A red CI deploys nothing.
+# On main: staging first (deploy, then a smoke check), then production (bookmark, migrate, deploy, smoke check).
+# On a same-repo pull request: a preview version only. Fork PRs never get secrets.
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
 
 permissions:
   contents: read
 
 concurrency:
-  group: deploy-${{ github.ref }}
-  cancel-in-progress: true
+  group: deploy-${{ github.event.workflow_run.head_branch }}
+  # Never cancel a run that may be halfway through a migration.
+  cancel-in-progress: ${{ github.event.workflow_run.event == 'pull_request' }}
+
+env:
+  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+  SITE_URL: ${{ vars.SITE_URL }}
+  # Public Turnstile site key, baked into the static build. Unset → the always-pass test key (fine for previews only).
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+  STAGING_URL: https://psych-staging.vedant-psych.workers.dev
+  PRODUCTION_URL: https://psych.vedant-psych.workers.dev
 
 jobs:
-  deploy:
-    name: deploy
+  staging:
+    name: staging
     runs-on: ubuntu-latest
-    # Fork PRs never get secrets; skip them instead of failing.
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      SITE_URL: ${{ vars.SITE_URL }}
-      # Public Turnstile site key, baked into the static build. Unset → the always-pass test key (fine for previews only).
-      NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main'
     steps:
       - name: Skip until Cloudflare secrets exist
         if: env.CLOUDFLARE_API_TOKEN == ''
         run: echo "::notice::CLOUDFLARE_API_TOKEN not set; deploy skipped"
       - if: env.CLOUDFLARE_API_TOKEN != ''
         uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - if: env.CLOUDFLARE_API_TOKEN != ''
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Fail if SITE_URL or TURNSTILE_SITE_KEY is unset
+        if: env.CLOUDFLARE_API_TOKEN != '' && (env.SITE_URL == '' || env.NEXT_PUBLIC_TURNSTILE_SITE_KEY == '')
+        run: echo "::error::Set the repo variables SITE_URL and TURNSTILE_SITE_KEY before deploying" && exit 1
+      - if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npm ci && npm run build
+      - name: Keep the build for production
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: out/
+          retention-days: 1
+      - name: Record the staging D1 bookmark, then migrate
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: |
+          echo "### Staging D1 bookmark before migration" >> "$GITHUB_STEP_SUMMARY"
+          npx wrangler d1 time-travel info psych-staging --env staging | tee -a "$GITHUB_STEP_SUMMARY"
+          npx wrangler d1 migrations apply psych-staging --remote --env staging
+      - if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npx wrangler deploy --env staging
+      - name: Smoke check staging
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: |
+          curl -fsS --retry 5 --retry-delay 5 --retry-all-errors "$STAGING_URL/" -o /dev/null
+          curl -fsS --retry 5 --retry-delay 5 --retry-all-errors "$STAGING_URL/api/health"
+
+  production:
+    name: production
+    needs: staging
+    runs-on: ubuntu-latest
+    steps:
+      - if: env.CLOUDFLARE_API_TOKEN != ''
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - if: env.CLOUDFLARE_API_TOKEN != ''
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npm ci
+      - name: Use the build that staging served
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        uses: actions/download-artifact@v7
+        with:
+          name: site
+          path: out/
+      - name: Record the production D1 bookmark, then migrate
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: |
+          echo "### Production D1 bookmark before migration (restore with: wrangler d1 time-travel restore psych --bookmark=<id>)" >> "$GITHUB_STEP_SUMMARY"
+          npx wrangler d1 time-travel info psych | tee -a "$GITHUB_STEP_SUMMARY"
+          npx wrangler d1 migrations apply psych --remote
+      - if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npx wrangler deploy
+      - name: Smoke check production
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: |
+          curl -fsS --retry 5 --retry-delay 5 --retry-all-errors "$PRODUCTION_URL/" -o /dev/null
+          curl -fsS --retry 5 --retry-delay 5 --retry-all-errors "$PRODUCTION_URL/api/health"
+
+  preview:
+    name: preview
+    runs-on: ubuntu-latest
+    # Same-repo PRs only: fork PRs must never reach secrets.
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    steps:
+      - name: Skip until Cloudflare secrets exist
+        if: env.CLOUDFLARE_API_TOKEN == ''
+        run: echo "::notice::CLOUDFLARE_API_TOKEN not set; deploy skipped"
+      - if: env.CLOUDFLARE_API_TOKEN != ''
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
       - if: env.CLOUDFLARE_API_TOKEN != ''
         uses: actions/setup-node@v7
         with:
@@ -38,28 +132,12 @@ jobs:
       - name: Fail if SITE_URL is unset
         if: env.CLOUDFLARE_API_TOKEN != '' && env.SITE_URL == ''
         run: echo "::error::Set the repo variable SITE_URL (canonical site origin) before deploying" && exit 1
-      - name: Fail if TURNSTILE_SITE_KEY is unset on main
-        if: env.CLOUDFLARE_API_TOKEN != '' && github.event_name == 'push' && env.NEXT_PUBLIC_TURNSTILE_SITE_KEY == ''
-        run: echo "::error::Set the repo variable TURNSTILE_SITE_KEY (the widget's public site key) before deploying to production" && exit 1
       - if: env.CLOUDFLARE_API_TOKEN != ''
         run: npm ci && npm run build
-      - name: Apply D1 migrations
-        if: env.CLOUDFLARE_API_TOKEN != '' && github.event_name == 'push'
-        run: npx wrangler d1 migrations apply psych --remote
-      - name: Production deploy
-        if: env.CLOUDFLARE_API_TOKEN != '' && github.event_name == 'push'
-        run: npx wrangler deploy
-      # Staging (Order v2 simulator and private beta): same build, own Worker and D1, AI on.
-      - name: Apply D1 migrations (staging)
-        if: env.CLOUDFLARE_API_TOKEN != '' && github.event_name == 'push'
-        run: npx wrangler d1 migrations apply psych-staging --remote --env staging
-      - name: Staging deploy
-        if: env.CLOUDFLARE_API_TOKEN != '' && github.event_name == 'push'
-        run: npx wrangler deploy --env staging
       - name: Preview version
-        if: env.CLOUDFLARE_API_TOKEN != '' && github.event_name == 'pull_request'
+        if: env.CLOUDFLARE_API_TOKEN != ''
         env:
-          # Passed via env, not inlined: an unquoted ` #` in YAML starts a comment, and inlining expressions into shell is an injection risk.
-          PR_NUMBER: ${{ github.event.number }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: npx wrangler versions upload --message "PR ${PR_NUMBER} ${HEAD_SHA}"
+          # Passed via env, not inlined: inlining expressions into shell is an injection risk.
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: npx wrangler versions upload --message "preview ${HEAD_BRANCH} ${HEAD_SHA}"

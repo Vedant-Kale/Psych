@@ -37,6 +37,7 @@
     "@content-collections/core": "0.15.3",
     "@content-collections/markdown": "0.1.4",
     "@content-collections/next": "0.2.11",
+    "@lhci/cli": "^0.18.0",
     "@playwright/test": "1.65.1",
     "@types/node": "24.19.2",
     "@types/react": "19.3.0",

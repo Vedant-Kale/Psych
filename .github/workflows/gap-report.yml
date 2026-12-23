@@ -67,9 +67,17 @@ jobs:
         env:
           ENV_NAME: ${{ matrix.env }}
         run: |
+          # No orders this week (the AI may be off): no issue, so nothing empty piles up.
+          if [ "$(jq '[.[].results[]?] | length' "$RUNNER_TEMP/turns.json")" = "0" ]; then
+            echo "::notice::no turns in the last 7 days; no report"; exit 0
+          fi
           TITLE="Gap report $(date -u +%G-W%V) ($ENV_NAME)"
           if [ "$(gh issue list --state all --search "\"$TITLE\" in:title" --json title -q "[.[] | select(.title == \"$TITLE\")] | length")" != "0" ]; then
             echo "::notice::$TITLE already exists"; exit 0
           fi
           node scripts/gap-report.ts report "$RUNNER_TEMP/turns.json" "$RUNNER_TEMP/outcomes.json" > "$RUNNER_TEMP/body.md"
           gh issue create --title "$TITLE" --body-file "$RUNNER_TEMP/body.md"
+          # Close last week's report for this environment; the new one replaces it.
+          for n in $(gh issue list --state open --search "Gap report in:title \"($ENV_NAME)\"" --json number,title -q ".[] | select(.title != \"$TITLE\" and (.title | endswith(\"($ENV_NAME)\"))) | .number"); do
+            gh issue close "$n" --comment "Replaced by $TITLE."
+          done

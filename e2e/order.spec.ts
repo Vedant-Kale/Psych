@@ -95,7 +95,8 @@ test('when the human check cannot load, ordering is disabled with a reason and t
   await expect(page.getByRole('link', { name: 'facts page' })).toHaveAttribute('href', '/facts/');
 });
 
-test('keyboard only: Tab to the order, type, Tab to Place order, Enter', async ({ page }) => {
+test('keyboard only: Tab to the order, type, Tab to Place order, Enter', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', 'Safari does not Tab onto buttons by default, and a phone has no Tab key');
   await api(page, 200, { kind: 'none', message: 'm' });
   await page.goto('/order/');
   await expect(page.getByRole('button', { name: 'Place order' })).toBeEnabled();
@@ -379,7 +380,8 @@ test('specific, fact and behaviour orders are sent at once, with no question', a
   expect(texts).toEqual(['an engineer who ships secure AI agents', 'where does he study?', 'how did he keep data private?']);
 });
 
-test('editing the order closes the question, and the question works by keyboard and passes axe', async ({ page }) => {
+test('editing the order closes the question, and the question works by keyboard and passes axe', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', 'Safari does not Tab onto buttons by default, and a phone has no Tab key');
   const texts = await sentOrders(page);
   await placeVague(page);
   await expect(page.getByRole('group', { name: 'What will they work on?' })).toBeVisible();
