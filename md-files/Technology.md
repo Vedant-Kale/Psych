@@ -69,3 +69,20 @@ Key free limits that shape the build:
 |---|---|---|
 | GitHub Student Developer Pack | Free first-year domain (.me / .tech / Name.com); Copilot Student; JetBrains | Domain at inquiry launch |
 | RMIT email | Verify student offers only; never the login for hosting, domain or API accounts | Now |
+
+## 5. Tools for the world (W2 and W3)
+
+Free tools the world plan needs. Installed means in `package.json`; everything else is a download or a plugin the owner sets up.
+
+| Tool | Use | Licence or terms | Status |
+|---|---|---|---|
+| `@gltf-transform/cli` | `npm run assets:optimize -- in.glb out.glb` compresses meshes (meshopt) and textures (KTX2; needs the `toktx` binary from KTX-Software) | MIT | installed |
+| Lighthouse CI (`@lhci/cli`) | Mobile budgets in CI | Apache-2.0 | installed |
+| `@pixiv/three-vrm` | Loads the character's VRM in three.js | MIT | W3, installed in the character ticket (#149), not before |
+| VRM Add-on for Blender | Imports and exports VRM | check the add-on's licence when installed | owner downloads (Blender, Get Extensions) |
+| VRoid Studio | Designs the character; VRMA motions from BOOTH | read the VRoid and BOOTH terms | owner downloads |
+| Mixamo | Alternative motions | Adobe terms: check before use | optional |
+| Quaternius Stylized Nature MegaKit | Trees and rocks for the planet | CC0 | owner downloads (glTF), kept in `assets/cache/`, never committed |
+| Context7 MCP | Library docs lookup | needs the owner's sign-in (`npx ctx7 setup --claude`) | owner action |
+| Chrome DevTools MCP | Lighthouse and performance traces | open source | owner action (`/plugin marketplace add ChromeDevTools/chrome-devtools-mcp`) |
+| Blender MCP | Scene building, Poly Haven assets only | no paid generators (Hyper3D, Meshy, Tripo, fal.ai) | in use |
