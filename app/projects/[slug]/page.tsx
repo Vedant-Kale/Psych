@@ -29,8 +29,13 @@ export default async function ProjectPage({ params }: Props) {
       <article>
         <header>
           <p className="meta">
-            <StatusBadge status={project.status} /> · {project.domains.map((d) => domainLabel[d]).join(' · ')} ·
-            started <time dateTime={project.started}>{project.started}</time>
+            <StatusBadge status={project.status} /> · {project.domains.map((d) => domainLabel[d]).join(' · ')} 
+            {project.started && (
+              <>
+                {' '}
+                · started <time dateTime={project.started}>{project.started}</time>
+              </>
+            )}
           </p>
           <h1>{project.title}</h1>
           <p className="lead">{project.summary}</p>

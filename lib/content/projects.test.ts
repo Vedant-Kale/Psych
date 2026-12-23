@@ -20,6 +20,13 @@ describe('project pages', () => {
     expect(p?.started).toBe('2026-11-14');
   });
 
+  it('GeoUrban AI is building, geospatial, and shows no start date (none is sourced)', () => {
+    const p = bySlug('geourban-ai');
+    expect(p?.status).toBe('building');
+    expect(p?.domains).toContain('geospatial');
+    expect(p?.started).toBeUndefined();
+  });
+
   it('every project says what it is in one honest sentence of at most 280 characters', () => {
     for (const p of allProjects) {
       expect(p.summary.length, p.slug).toBeLessThanOrEqual(280);
