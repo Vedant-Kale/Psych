@@ -15,7 +15,7 @@ export default function OrderPage() {
   for (const p of allPosts()) sources[p.slug] = { title: p.title, href: `/palace/${p.slug}/` };
 
   return (
-    <main className="page order">
+    <main className="page order" data-zone="desk">
       <h1>The Order</h1>
       <p className="lead">
         Tell me the engineer you need. I&apos;ll mix it from work I&apos;ve actually done, and show where each part comes from.
