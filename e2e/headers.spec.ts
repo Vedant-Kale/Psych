@@ -1,11 +1,19 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
-/** The CSP the build wrote for Cloudflare. `serve` doesn't read _headers, so the test applies it to each page itself. */
-const csp = readFileSync('out/_headers', 'utf8')
-  .split('\n')
-  .find((l) => l.trim().startsWith('Content-Security-Policy:'))!
-  .replace(/^\s*Content-Security-Policy:\s*/, '');
+/** The CSP the build wrote for Cloudflare, by path. `serve` doesn't read _headers, so the test applies the matching rule to each page itself. */
+const rules = new Map<string, string>();
+for (const block of readFileSync('out/_headers', 'utf8').split(/\n\n/)) {
+  const [path, ...lines] = block.split('\n');
+  const line = lines.find((l) => l.trim().startsWith('Content-Security-Policy:'));
+  if (path && line) rules.set(path, line.replace(/^\s*Content-Security-Policy:\s*/, ''));
+}
+/** A page rule if one matches exactly, else the `/*` rule (the 404 page). */
+const cspFor = (url: string) => {
+  const p = new URL(url).pathname;
+  return rules.get(p) ?? rules.get(p.endsWith('/') ? p : `${p}/`) ?? rules.get('/*')!;
+};
+const csp = rules.get('/')!;
 
 test.beforeEach(async ({ page }) => {
   await page.route('**/*', async (route) => {
@@ -13,7 +21,7 @@ test.beforeEach(async ({ page }) => {
     const req = route.request();
     if (req.resourceType() !== 'document' || !req.url().startsWith('http://localhost')) return route.continue();
     const res = await route.fetch();
-    await route.fulfill({ response: res, headers: { ...res.headers(), 'content-security-policy': csp } });
+    await route.fulfill({ response: res, headers: { ...res.headers(), 'content-security-policy': cspFor(req.url()) } });
   });
   await page.addInitScript(() => {
     (window as unknown as { __csp: string[] }).__csp = [];
