@@ -16,6 +16,8 @@ roles:
     kind: events
   - title: Ushering and ticketing at Melbourne venues and stadiums
     kind: events
+  - title: 'Delaware North: hired, starting soon'
+    kind: hospitality
 skills:
   - name: Row-level security in Postgres
     evidence: [expense-track]

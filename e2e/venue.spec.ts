@@ -9,7 +9,8 @@ test('venue leads with the zoo, stadium and hotel roles, then the usher roles', 
   expect(roles[1]).toContain('stadiums');
   expect(roles[2]).toContain('Garden State Hotel');
   expect(roles[2]).toContain('bartender');
-  expect(roles.length).toBe(5);
+  expect(roles.length).toBe(6);
+  expect(roles[5]).toBe('Delaware North: hired, starting soon');
 });
 
 test('venue links the bar and events posts', async ({ page }) => {
