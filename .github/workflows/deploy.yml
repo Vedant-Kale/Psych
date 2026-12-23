@@ -55,8 +55,6 @@ jobs:
         run: echo "::notice::CLOUDFLARE_API_TOKEN not set; deploy skipped"
       - if: env.CLOUDFLARE_API_TOKEN != ''
         uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.workflow_run.head_sha }}
       - if: env.CLOUDFLARE_API_TOKEN != ''
         uses: actions/setup-node@v7
         with:
@@ -95,8 +93,6 @@ jobs:
     steps:
       - if: env.CLOUDFLARE_API_TOKEN != ''
         uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.workflow_run.head_sha }}
       - if: env.CLOUDFLARE_API_TOKEN != ''
         uses: actions/setup-node@v7
         with:
