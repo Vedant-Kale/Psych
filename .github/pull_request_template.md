@@ -16,3 +16,11 @@ Closes #
 - [ ] No raw IPs stored; no claim shown without a citation (The Order)
 - [ ] Every deployed file ≤ 20 MiB
 - [ ] Accessibility: axe passes on touched pages
+
+## Definition of done
+
+- [ ] Merged within 2 days of the first commit
+- [ ] CI green, including the phone projects and Lighthouse
+- [ ] Checked on the preview URL on a phone
+- [ ] No claim without a source in `content/`
+- [ ] Docs updated if a decision or the stack changed
