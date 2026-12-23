@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest';
 const { allProfiles } = await import('../../.content-collections/generated/index.js');
 
 describe('profile roles', () => {
-  it('shows Delaware North at the MCG and Marvel Stadium from January 2027, with no invented title or MRC', () => {
+  it('shows Delaware North at the MCG and Marvel Stadium from January 2027, with the owner-given title and no MRC', () => {
     const role = allProfiles[0]?.roles.find((r) => r.title.includes('Delaware North'));
-    expect(role?.title).toBe('Delaware North at Melbourne Cricket Ground and Marvel Stadium, starting January 2027');
+    expect(role?.title).toBe('Food and beverage attendant at Delaware North, Melbourne Cricket Ground and Marvel Stadium, starting January 2027');
     expect(role?.title).not.toMatch(/MRC/);
   });
 });
