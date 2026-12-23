@@ -41,3 +41,4 @@ psych-setup-prompt.md
 AGENTS.md
 __pycache__/
 .claude/settings.local.json
+.lighthouseci/

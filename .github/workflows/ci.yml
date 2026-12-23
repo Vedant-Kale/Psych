@@ -29,7 +29,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
       - run: npm run verify
         # A non-localhost origin, so tests catch any code that ignores SITE_URL.
         env:
@@ -40,3 +40,17 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+  lighthouse:
+    name: lighthouse
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          SITE_URL: https://psych.example.test
+      - run: npx lhci autorun
