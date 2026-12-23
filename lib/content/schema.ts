@@ -63,7 +63,7 @@ export const projectSchema = z.object({
   summary,
   repo: z.url().optional(),
   trail: slugSchema.optional(),
-  started: isoDate,
+  started: isoDate.optional(),
 });
 export type Project = z.infer<typeof projectSchema>;
 

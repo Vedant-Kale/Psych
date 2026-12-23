@@ -9,7 +9,7 @@ import {
 const byDateDesc = <T extends { date: string }>(a: T, b: T) => b.date.localeCompare(a.date);
 
 export const allPosts = () => [...posts].sort(byDateDesc);
-export const allProjects = () => [...projects].sort((a, b) => b.started.localeCompare(a.started));
+export const allProjects = () => [...projects].sort((a, b) => (b.started ?? '').localeCompare(a.started ?? ''));
 export const allCertificates = () => [...certificates].sort(byDateDesc);
 export const allRoadmap = () => [...allRoadmaps];
 
