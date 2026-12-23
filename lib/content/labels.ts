@@ -6,6 +6,7 @@ export const domainLabel: Record<Domain, string> = {
   geospatial: 'Geospatial',
   psychology: 'Psychology',
   business: 'Business cases',
+  health: 'Health',
 };
 
 export const postTypeLabel: Record<PostType, string> = {
