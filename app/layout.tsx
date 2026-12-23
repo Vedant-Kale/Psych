@@ -22,7 +22,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {children}
         <footer className="site-foot">
           <nav aria-label="Site">
-            <Link href="/">The night</Link>
+            <Link href="/">Home</Link>
             <Link href="/facts/">Facts</Link>
             <Link href="/order/">The Order</Link>
             <Link href="/privacy/">Privacy</Link>

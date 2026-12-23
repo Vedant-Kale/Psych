@@ -46,7 +46,7 @@ test('client-side navigation from home to facts stays within the CSP', async ({ 
     if (/Content Security Policy/i.test(m.text())) errors.push(m.text());
   });
   await page.goto('/', { waitUntil: 'networkidle' });
-  await page.getByRole('link', { name: 'Skip to the facts' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'Facts', exact: true }).click();
   await expect(page).toHaveURL(/\/facts\/$/);
   await page.waitForLoadState('networkidle');
   expect([...(await page.evaluate(() => (window as unknown as { __csp: string[] }).__csp)), ...errors]).toEqual([]);
