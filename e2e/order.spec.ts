@@ -396,3 +396,10 @@ test('editing the order closes the question, and the question works by keyboard 
   await expect.poll(() => texts.length).toBe(1);
   expect(texts[0]).toBe('a developer who knows security');
 });
+
+test('order wears the desk skin and keeps the order form', async ({ page }) => {
+  await page.goto('/order/');
+  await expect(page.locator('main')).toHaveAttribute('data-zone', 'desk');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(11, 10, 8)');
+  await expect(page.locator('.order-form')).toHaveCSS('border-top-width', '1px');
+});
