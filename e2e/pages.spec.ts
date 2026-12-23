@@ -50,7 +50,7 @@ test('each project page shows its title and status', async ({ page }) => {
   }
 });
 
-for (const path of ['/facts/', `/projects/${projects[0]?.slug}/`, '/influences/', '/privacy/', '/order/', '/']) {
+for (const path of ['/facts/', ...projects.map((p) => `/projects/${p.slug}/`), '/influences/', '/privacy/', '/order/', '/']) {
   test(`axe finds no violations on ${path}`, async ({ page }) => {
     const res = await page.goto(path);
     expect(res?.status()).toBe(200);

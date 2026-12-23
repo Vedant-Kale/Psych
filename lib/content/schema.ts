@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const domains = ['ai-agents', 'finance', 'geospatial', 'psychology', 'business'] as const;
+export const domains = ['ai-agents', 'finance', 'geospatial', 'psychology', 'business', 'health'] as const;
 export const postTypes = ['spark', 'deep-dive', 'trail', 'learning', 'story'] as const;
 /** What an interviewer might ask about; a story must say which it answers. */
 export const storyThemes = ['leadership', 'feedback', 'customers', 'pressure', 'teamwork', 'mistake', 'decision', 'learning'] as const;
