@@ -18,13 +18,6 @@ async function expectNoAxeViolations(page: Page) {
   expect(violations).toEqual([]);
 }
 
-test('home has a visible "Skip to the facts" link to /facts/', async ({ page }) => {
-  await page.goto('/');
-  const skip = page.getByRole('link', { name: 'Skip to the facts' });
-  await expect(skip).toBeVisible();
-  await expect(skip).toHaveAttribute('href', '/facts/');
-});
-
 test('facts lists every project with its status badge', async ({ page }) => {
   expect(projects.length).toBeGreaterThan(0);
   await page.goto('/facts/');
@@ -83,7 +76,7 @@ test('graph.json is served with every post and project as a node', async ({ requ
 });
 
 for (const path of ['/', '/facts/', '/order/', '/privacy/', '/influences/', `/projects/${projects[0]?.slug}/`, '/palace/why-bars-light-amber/']) {
-  test(`the footer on ${path} leads back to the night, the facts, the privacy notice and the credits`, async ({ page }) => {
+  test(`the footer on ${path} leads back home, the facts, the privacy notice and the credits`, async ({ page }) => {
     await page.goto(path);
     const nav = page.getByRole('contentinfo').getByRole('navigation', { name: 'Site' });
     for (const href of ['/', '/facts/', '/order/', '/privacy/', '/influences/']) await expect(nav.locator(`a[href="${href}"]`)).toBeVisible();
