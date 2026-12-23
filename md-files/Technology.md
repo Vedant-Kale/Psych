@@ -1,6 +1,6 @@
 # PSYCH — Technology
 
-Every technology used, why, and what was rejected. Status: PROPOSED (owner asked Claude to decide). Evidence in [Research](Research.md).
+Every technology used, why, and what was rejected. Evidence in [Research](Research.md). The stack table below was checked against `package.json` on 2026-12-23: rows say **installed** or **planned**, so nothing is listed that is not there.
 
 ## 1. Hosting and cost
 
@@ -24,27 +24,26 @@ Key free limits that shape the build:
 | Area | Choice | Version policy |
 |---|---|---|
 | Runtime | Node.js 24 LTS | `.nvmrc` |
-| Framework | Next.js App Router, `output: 'export'`, TypeScript strict | Next 16.x, pinned |
-| UI | React 19, Tailwind CSS v4, Motion | pinned minor |
-| 3D | three.js, React Three Fiber, drei; WebGL renderer | pin three.js exactly |
-| Post-processing | pmndrs `postprocessing` | pinned |
-| Gaussian splats | Spark (`@sparkjsdev/spark`), MIT, WebGL2 | pinned |
-| Scroll / camera | GSAP (ScrollTrigger, Observer), Lenis, drei `CameraControls` | pinned |
-| Palace layout | `d3-force-3d` at build time (seeded) | pinned |
-| Content | MDX + Zod via Content Collections | pinned |
-| Search for The Order | MiniSearch (BM25) | pinned |
-| API | Cloudflare Worker, Hono, Zod | pinned |
+| Framework | Next.js App Router, `output: 'export'`, TypeScript strict. Installed | Next 16.4.x (16.5+ blocked until the per-page CSP ticket #156) |
+| UI | React 19, installed. Tailwind and Motion are not installed; zone skins use CSS variables, and the W1 shared-base ticket decides if anything more is needed | pinned minor |
+| 3D | Planned for W2: three.js, React Three Fiber, drei (WebGL), loaded after the 2D page. Not installed | pin three.js exactly |
+| Post-processing | Planned for W3 (character outline, soft bloom). Not installed | pinned |
+| Gaussian splats | Dropped (decision #41: no scans) | — |
+| Scroll / camera | Planned for W2: drei `CameraControls`; scroll and arrow keys drive one rotation value. GSAP and Lenis dropped | pinned |
+| Palace layout | `d3-force-3d` at build time (seeded). Installed | pinned |
+| Content | Markdown + Zod via Content Collections. Installed | pinned |
+| Search for The Order | MiniSearch (BM25). Installed | pinned |
+| API | Cloudflare Worker, Hono, Zod. Installed | pinned |
 | AI | Workers AI, JSON mode; model chosen by evals; Groq free as backup only if needed | config value |
 | Embeddings (Order v2) | Workers AI `@cf/baai/bge-small-en-v1.5`; chunk vectors computed at deploy, query vector per order | config value |
 | Database | Cloudflare D1 + SQL migrations | — |
 | Bot check | Cloudflare Turnstile | — |
 | Analytics | Cloudflare Web Analytics (cookieless) | — |
-| Tests | Vitest (unit), Playwright + `@axe-core/playwright` (e2e, a11y), Lighthouse CI | pinned |
+| Tests | Vitest (unit and Worker), Playwright on Desktop Chrome, Pixel 7 and iPhone 15 (WebKit) with `@axe-core/playwright`, Lighthouse CI (mobile). All installed | pinned |
 | CI/CD | GitHub Actions (public repo, free), Wrangler deploy | — |
 | Security tooling | gitleaks, `npm audit`, Dependabot | — |
-| 3D pipeline | Blender → gltf-transform (Draco/Meshopt, KTX2; **WebP for ink**) | — |
-| Likeness | Classic Scaniverse (iOS, free) → SuperSplat (crop, grade, decimate) → SOG (frozen moments) | — |
-| Filmed loops (21:00) | Phone video → ffmpeg (grade, trim to seamless loops, H.264 + WebM, ≤ 20 MiB each) → three.js `VideoTexture` | — |
+| 3D pipeline | Planned for W2: Blender bake → glTF-Transform (meshopt, KTX2) | — |
+| Character | Planned for W3: VRoid Studio (free) → VRM → three-vrm; replaces scans and filmed loops (decisions #28, #41) | — |
 
 ## 3. Rejected, and why
 

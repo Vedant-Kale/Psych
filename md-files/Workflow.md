@@ -11,7 +11,7 @@ flowchart LR
   C --> D[Small commits<br/>Conventional Commits]
   D --> E[Push often]
   E --> F[Pull request<br/>Closes #N]
-  F --> G{CI checks<br/>verify + secrets}
+  F --> G{CI checks<br/>verify + secrets + lighthouse}
   G -- red --> C
   G -- green --> H[Preview deploy<br/>review the real thing]
   H --> I[Code review<br/>checklist + comments]
@@ -78,7 +78,9 @@ gh pr merge --squash --delete-branch
 
 ## Order of work
 
-Tickets are GitHub issues labelled `ready-for-agent`. Work the **frontier**: any ticket whose blockers are all closed. Spikes (01–04) run alongside the foundation (05–10); The Order backend (11–16) follows ticket 09. Order v2 (#59–#71) starts with #59, #60 and #61, which have no blockers.
+The tracker is GitHub: milestones W1, W2 and W3 hold the tickets, the "PSYCH" project board shows Todo, Doing, Review and Done, and `Blocked by` links (native blocking edges) say what can start. Work the **frontier**: any ticket whose blockers are all closed. Order v2's owner tickets (#60, #70, #71) are parked on W2 until W1 is done (decision #44).
+
+**Slice size.** A slice is at most 2 days from branch to merge. If it is going to take longer, split the ticket. The WIP limit is 1 ticket in Doing. A zone page that is not finished may merge unlinked from `/`, so it ships dark instead of waiting on a long branch.
 
 The one exception to "PR for everything" was the bootstrap commit that created this repo: branch protection needs a `main` branch to protect.
 
@@ -110,3 +112,20 @@ No sub-agents unless the owner asks.
 ## Phases (from 2026-12-23)
 
 Phase 1 (W1) builds the 2D portfolio on the final structure, then the world (W2, W3). Work happens on branches and merges to `main` only when a slice passes `npm run verify`, so the live site never breaks.
+
+## Pinned skills (versions in use on 2026-12-23)
+
+| Skill or plugin | Version |
+|---|---|
+| mattpocock-skills (tdd, to-tickets, grilling) | 1.3.1 |
+| ponytail (ponytail, review, audit) | 5.3.3 |
+| caveman | 4.1.0 |
+| superpowers (writing-plans, verification-before-completion, systematic-debugging) | 7.0.2 |
+| ecc (security-review, frontend-a11y, react-performance) | 2.2.3 |
+| frontend-design | 1.1.1 |
+
+A skill in the table above may change only in a PR that edits this table. Not used: `taste-skill` (removed from the repo), the voltagent agents, Remotion, Expo, LinkedIn and slides plugins.
+
+## Blender MCP and generators
+
+Use the Blender MCP only with its Poly Haven integration (CC0 assets). Never use its paid generators (Hyper3D, Meshy, Tripo, fal.ai). Higgsfield stays unused. Every downloaded asset gets a line in `CREDITS.md` with its licence before it is committed.
