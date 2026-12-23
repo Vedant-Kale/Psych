@@ -35,3 +35,9 @@ next-env.d.ts
 
 # downloaded CC0 source assets (python3 -I assets/fetch.py)
 assets/cache/
+
+# local-only files
+psych-setup-prompt.md
+AGENTS.md
+__pycache__/
+.claude/settings.local.json
