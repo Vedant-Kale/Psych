@@ -4,6 +4,7 @@
       "staticDistDir": "out",
       "url": [
         "/index.html",
+        "/desk/index.html",
         "/facts/index.html"
       ],
       "numberOfRuns": 2
