@@ -78,6 +78,8 @@ Companion files: [Design](Design.md) · [Architecture](Architecture.md) · [Tech
 | 44 | 12-23 | **Phase 1** is the professional 2D portfolio on the final structure with a plain hero landing; **phase 2** is the globe shell, then one zone per ticket. Merge to main only when a slice is ready | APPROVED | Owner wants to present himself soon |
 | 45 | 12-23 | Fast path always visible ("Skip the world"); still tier for no-WebGL, reduced motion and weak phones | APPROVED | Recruiters in a hurry |
 | 46 | 12-23 | Skill allocation: one tool per job; `caveman` owns chat voice and commit messages, `ponytail` owns code and its review (Workflow.md) | APPROVED | No duplicate work, fewer tokens |
+| 47 | 12-23 | Owner **approved all five technical decisions** in plans/world.md (baked glTF planet with a live camera; scroll and arrow keys; VRM character with toon outline; client navigation with a view transition; tiers reused from the old route work) | APPROVED | Owner, 2026-12-23, ticket #139 |
+| 48 | 12-23 | Delaware North: owner hired for MCG, Marvel Stadium and MRC; title and start date pending, so the site says "hired, starting soon" | APPROVED / details OPEN | Owner, ticket #134 |
 
 ## 5. Open items
 
