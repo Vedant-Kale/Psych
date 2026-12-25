@@ -19,7 +19,7 @@ import { callModel, sentencesSchema } from './model';
 import { loadWeights, type Weights } from './weights';
 import { buildMessages } from './prompt';
 import { parseOrderRequest } from './request';
-import { retrieve, retrieveHybrid, type Vectors } from './retrieve';
+import { preferStories, retrieve, retrieveHybrid, type Vectors } from './retrieve';
 import { screenInput } from './screen';
 import { verifyTurnstile } from './turnstile';
 import type { Answered, HouseMenuReason, OrderResult } from './types';
@@ -117,9 +117,11 @@ async function serve(c: Context<{ Bindings: Env }>, text: string, ip: string, co
 
   // 8 model (throws → house menu via the caller) · 9 citations · 10 nothing survived
   const past = conversationId ? await history(c.env.DB, conversationId) : [];
-  const chunkIds = chunks.map((k) => k.id);
-  if (orderKind(text) === 'behaviour') {
-    const said = enforceAnswer(await callModel(c.env.AI, c.env.ORDER_MODEL, buildMessages(text, chunks, past, 'behaviour'), sentencesSchema), chunks, text);
+  const behaviour = orderKind(text) === 'behaviour';
+  const evidence = behaviour ? preferStories(chunks) : chunks;
+  const chunkIds = evidence.map((k) => k.id);
+  if (behaviour) {
+    const said = enforceAnswer(await callModel(c.env.AI, c.env.ORDER_MODEL, buildMessages(text, evidence, past, 'behaviour'), sentencesSchema), evidence, text);
     return said ? answer({ kind: 'answer', ...said }, chunkIds) : nothingSupports(c, text, now, (r) => answer(r, chunkIds), chunks[0]?.id);
   }
   const raw = await callModel(c.env.AI, c.env.ORDER_MODEL, buildMessages(text, chunks, past));

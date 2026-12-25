@@ -85,13 +85,13 @@ async function main() {
   // Reads the collections that `next build` just validated and generated.
   const { allPosts, allProjects, allProfiles, allHouseMenus } = await import('../.content-collections/generated/index.js');
   const docs = [
-    ...allProjects.map((p) => ({ slug: p.slug, title: p.title, body: `${p.summary}\n\n${p.content}` })),
-    ...allPosts.map((p) => ({ slug: p.slug, title: p.title, body: postBody(p) })),
+    ...allProjects.map((p) => ({ slug: p.slug, title: p.title, body: `${p.summary}\n\n${p.content}`, story: false })),
+    ...allPosts.map((p) => ({ slug: p.slug, title: p.title, body: postBody(p), story: p.type === 'story' })),
   ];
   const [profile] = allProfiles;
   const [houseMenu] = allHouseMenus;
   if (!profile || !houseMenu) throw new Error('content/profile.yaml and content/house-menu.yaml are required');
-  const chunks = [...docs.flatMap((d) => chunkDocument(d.slug, d.title, toPlainText(d.body))), ...profileChunks(profile)];
+  const chunks = [...docs.flatMap((d) => chunkDocument(d.slug, d.title, toPlainText(d.body)).map((c) => (d.story ? { ...c, story: true } : c))), ...profileChunks(profile)];
 
   const out = 'worker/generated';
   mkdirSync(out, { recursive: true });
