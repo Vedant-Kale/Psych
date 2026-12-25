@@ -2,7 +2,7 @@
 
 The first audit (see `2026-12-25-run-report.md`) read the Order path, the zone pages, the CI workflow and the wrangler config. This one covers what it skipped: the deploy workflow, three build scripts and the open Dependabot pull requests. Read-only: nothing here changed any code.
 
-Not read: `evals/gates.ts`, `evals/simulate.ts`, `scripts/build-graph.ts`, `scripts/gap-report.ts`, `scripts/make-conversations.ts`, the Blender and asset tooling, and `spikes/`.
+Not read: `evals/simulate.ts`, `scripts/gap-report.ts`, `scripts/make-conversations.ts`, the Blender and asset tooling, and `spikes/`.
 
 ## Findings
 
@@ -27,3 +27,5 @@ The staging job uploads the build with `retention-days: 1`. If a deploy run is r
 - **CSP build** (`scripts/csp-hashes.ts`): each page gets its own hashes, the 404 page's hashes sit on `/*`, and the script fails the build when a header line is longer than Cloudflare's 2000-character limit. Script end tags are matched as browsers parse them.
 - **Asset size check** (`scripts/check-asset-sizes.ts`): stops at 20 MiB against Cloudflare's 25 MiB limit.
 - **Vector size guard**: `vectors.json` over 1 MiB fails the build.
+- **Launch gates** (`evals/gates.ts`): a gate with too little data reports `no-data` and never passes by default, so the AI cannot be declared launch-ready without enough held-out turns, followups, ratings and daily-call data. The exit code is non-zero unless every gate passes.
+- **Graph build** (`scripts/build-graph.ts`): duplicate slugs and links to unknown slugs fail the build, and the layout is seeded, so builds are repeatable.
