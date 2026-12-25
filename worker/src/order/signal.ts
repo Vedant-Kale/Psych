@@ -47,9 +47,20 @@ export async function handleSignal(c: Context<{ Bindings: Env }>) {
 
   // Without the salt an IP hash is guessable, so fail closed and store nothing.
   if (!c.env.IP_SALT_SECRET) return c.json({ error: 'unavailable' }, 503);
+  const ip = c.req.header('cf-connecting-ip');
+  if (!ip) return c.json({ error: 'missing client address' }, 400);
+  try {
+    return await store(c, conversationId, turnId, type as SignalType, ip);
+  } catch (e) {
+    console.error('signal: failed', e);
+    return c.json({ error: 'unavailable' }, 503);
+  }
+}
+
+async function store(c: Context<{ Bindings: Env }>, conversationId: string, turnId: number, type: SignalType, ip: string) {
   const now = Date.now();
   // "signal:" keeps this bucket apart from the order limits, so clicking never uses up a visitor's orders.
-  const key = await ipKey(`signal:${networkOf(c.req.header('cf-connecting-ip') ?? '')}`, c.env.IP_SALT_SECRET, utcDay(now));
+  const key = await ipKey(`signal:${networkOf(ip)}`, c.env.IP_SALT_SECRET, utcDay(now));
   if (!(await checkRate(c.env.DB, key, now, SIGNAL_BURST, SIGNAL_DAILY))) return c.json({ error: 'too many signals' }, 429);
 
   const { meta } = await c.env.DB
@@ -62,8 +73,8 @@ export async function handleSignal(c: Context<{ Bindings: Env }>) {
     .bind(conversationId, turnId, type, now, MAX_SIGNALS_PER_CONVERSATION)
     .run();
   if (meta.changes !== 1) return c.json({ error: 'rejected' }, 400);
-  await scoreSignal(c.env.DB, turnId, (score) => nextScore(score, type as SignalType));
-  await learn(c.env.DB, conversationId, await chunkIdsOf(c.env.DB, turnId), SIGNAL_SCORES[type as SignalType], baseWeights, now);
+  await scoreSignal(c.env.DB, turnId, (score) => nextScore(score, type));
+  await learn(c.env.DB, conversationId, await chunkIdsOf(c.env.DB, turnId), SIGNAL_SCORES[type], baseWeights, now);
   await bump(c.env.DB, now, type.replace('-', '_') as OutcomeColumn);
   return c.body(null, 204);
 }

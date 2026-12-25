@@ -120,6 +120,37 @@ describe('POST /api/signal', () => {
     expect(res.status).toBe(503);
     expect(await count('SELECT COUNT(*) AS n FROM signals WHERE conversation_id = ?', id)).toBe(0);
   });
+  it('rejects a request with no client address, so unknown visitors never share one rate-limit bucket', async () => {
+    const id = cid(12);
+    const turnId = await turn(id);
+    const res = await worker.fetch(
+      new Request('https://psych.test/api/signal', {
+        method: 'POST',
+        body: JSON.stringify({ conversationId: id, turnId, type: 'yes' }),
+        headers: { 'content-type': 'application/json' },
+      }),
+      env,
+      createExecutionContext(),
+    );
+    expect(res.status).toBe(400);
+    expect(await count('SELECT COUNT(*) AS n FROM signals WHERE conversation_id = ?', id)).toBe(0);
+  });
+
+  it('answers 503 and not a bare 500 when the database fails', async () => {
+    const id = cid(13);
+    const turnId = await turn(id);
+    const broken = { prepare: () => { throw new Error('d1 down'); }, batch: () => { throw new Error('d1 down'); } };
+    const res = await worker.fetch(
+      new Request('https://psych.test/api/signal', {
+        method: 'POST',
+        body: JSON.stringify({ conversationId: id, turnId, type: 'yes' }),
+        headers: { 'content-type': 'application/json', 'cf-connecting-ip': '198.18.7.7' },
+      }),
+      { ...env, DB: broken },
+      createExecutionContext(),
+    );
+    expect(res.status).toBe(503);
+  });
 });
 
 describe('POST /api/order — turn id and closest work', () => {
