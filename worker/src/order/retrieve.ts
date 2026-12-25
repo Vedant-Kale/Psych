@@ -56,7 +56,8 @@ async function embedQuery(ai: AiRunner, text: string, dims: number, timeoutMs: n
     ])) as { data?: unknown } | null;
     const v = Array.isArray(out?.data) ? (out.data as unknown[])[0] : undefined;
     return Array.isArray(v) && v.length === dims && v.every((n) => typeof n === 'number') ? (v as number[]) : null;
-  } catch {
+  } catch (e) {
+    console.error('order: embedding failed, using keywords only', e);
     return null;
   } finally {
     if (timer !== undefined) clearTimeout(timer);
