@@ -5,7 +5,7 @@ export const zones: readonly Zone[] = [
   { id: 'desk', path: '/desk/', label: 'Desk', ready: true },
   { id: 'pitch', path: '/pitch/', label: 'Pitch', ready: true },
   { id: 'venue', path: '/venue/', label: 'Venue', ready: true },
-  { id: 'about', path: '/about/', label: 'About', ready: false },
+  { id: 'about', path: '/about/', label: 'About', ready: true },
   { id: 'study', path: '/study/', label: 'Study', ready: false },
 ];
 

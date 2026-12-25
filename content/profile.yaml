@@ -18,6 +18,7 @@ roles:
     kind: events
   - title: 'Food and beverage attendant at Delaware North, Melbourne Cricket Ground and Marvel Stadium, starting January 2027'
     kind: hospitality
+hobbies: [football, movies, reading, music, driving, adventures, painting, philosophy, gym, psychology, physics, maths]
 skills:
   - name: Row-level security in Postgres
     evidence: [expense-track]

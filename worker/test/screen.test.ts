@@ -10,6 +10,7 @@ const profile: Profile = {
   location: 'Melbourne, Australia',
   education: [{ degree: 'Master of Artificial Intelligence', institution: 'RMIT University', status: 'in progress' }],
   roles: [{ title: 'Bartending', kind: 'hospitality' }],
+  hobbies: ['football'],
   skills: [],
   contact: { github: 'https://github.com/Vedant-Kale' },
 };

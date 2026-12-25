@@ -92,6 +92,7 @@ export const profileSchema = z.object({
   roles: z.array(
     z.object({ title: z.string(), kind: z.enum(['hospitality', 'events', 'customer-service', 'other']) }),
   ),
+  hobbies: z.array(z.string().min(1)).min(1),
   skills: z.array(z.object({ name: z.string(), evidence: z.array(slugSchema) })),
   contact: z.object({ email: z.email().optional(), github: z.url(), linkedin: z.url().optional() }),
 });

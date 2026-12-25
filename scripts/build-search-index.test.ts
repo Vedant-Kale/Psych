@@ -58,6 +58,7 @@ describe('profileChunks', () => {
       { title: 'Bartending', kind: 'hospitality' },
       { title: 'Ushering at stadiums', kind: 'events' },
     ],
+    hobbies: ['football'],
     skills: [{ name: 'Row-level security in Postgres', evidence: ['expense-track'] }],
     contact: { github: 'https://github.com/x' },
   };
