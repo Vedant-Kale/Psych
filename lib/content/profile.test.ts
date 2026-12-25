@@ -9,3 +9,11 @@ describe('profile roles', () => {
     expect(role?.title).not.toMatch(/MRC/);
   });
 });
+
+describe('profile hobbies', () => {
+  it('lists exactly the owner-given hobbies', () => {
+    expect(allProfiles[0]?.hobbies).toEqual([
+      'football', 'movies', 'reading', 'music', 'driving', 'adventures', 'painting', 'philosophy', 'gym', 'psychology', 'physics', 'maths',
+    ]);
+  });
+});
