@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { searchOptions, type Chunk } from '../../lib/search/types';
 import { enforceCitations } from '../src/order/citations';
 import { buildMessages, SYSTEM_PROMPT } from '../src/order/prompt';
-import { retrieve } from '../src/order/retrieve';
+import { preferStories, retrieve } from '../src/order/retrieve';
 
 const chunk = (id: string, text: string): Chunk => ({ id, sourceId: id.split('#')[0]!, title: id, text });
 
@@ -144,5 +144,18 @@ describe('enforceCitations', () => {
   it('drops the free-text note: it carries no citation', () => {
     const r = enforceCitations({ layers: [layer()], note: 'He also has a PhD from MIT.' }, chunks);
     expect(JSON.stringify(r)).not.toContain('PhD');
+  });
+});
+
+describe('preferStories', () => {
+  const story = { ...chunk('captaincy#0', 'I captained the team.'), story: true };
+  const project = chunk('stellarforge#1', 'I was the team lead.');
+
+  it('keeps only stories when the best match is a story, so "tell me about a time" gets a story', () => {
+    expect(preferStories([story, project, { ...story, id: 'captaincy#1' }])).toEqual([story, { ...story, id: 'captaincy#1' }]);
+  });
+
+  it('keeps everything when the best match is a project, even if a story ranks lower', () => {
+    expect(preferStories([project, story])).toEqual([project, story]);
   });
 });
