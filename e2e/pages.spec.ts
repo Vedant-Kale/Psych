@@ -1,6 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { staticRoutes } from '../lib/site.ts';
+import { zones } from '../lib/zones.ts';
 
 /** Read project frontmatter straight from content/, so the test can't drift from the source. */
 const projects = readdirSync('content/projects')
@@ -10,6 +12,8 @@ const projects = readdirSync('content/projects')
     const field = (k: string) => fm.match(new RegExp(`^${k}: (.+)$`, 'm'))?.[1]?.trim() ?? '';
     return { slug: field('slug'), title: field('title'), status: field('status') };
   });
+
+const posts = readdirSync('content/posts').filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3));
 
 async function expectNoAxeViolations(page: Page) {
   const { violations } = await new AxeBuilder({ page })
@@ -28,6 +32,11 @@ test('facts lists every project with its status badge', async ({ page }) => {
   }
 });
 
+test('facts, the fast path, links every ready zone page', async ({ page }) => {
+  await page.goto('/facts/');
+  for (const z of zones.filter((z) => z.ready)) await expect(page.locator(`a[href="${z.path}"]`).first()).toBeVisible();
+});
+
 test('facts carries Person JSON-LD', async ({ page }) => {
   await page.goto('/facts/');
   const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? '{}');
@@ -43,7 +52,7 @@ test('each project page shows its title and status', async ({ page }) => {
   }
 });
 
-for (const path of ['/facts/', ...projects.map((p) => `/projects/${p.slug}/`), '/influences/', '/privacy/', '/order/', '/']) {
+for (const path of [...staticRoutes, ...projects.map((p) => `/projects/${p.slug}/`), ...posts.map((s) => `/palace/${s}/`)]) {
   test(`axe finds no violations on ${path}`, async ({ page }) => {
     const res = await page.goto(path);
     expect(res?.status()).toBe(200);
