@@ -27,7 +27,7 @@ export async function setScore(db: D1Database, turnId: number, score: number): P
   await db.prepare('UPDATE turns SET score = ? WHERE id = ?').bind(score, turnId).run();
 }
 
-/** Applies a signal to its turn's score. Read-then-write is fine: signals for one turn are capped at 20 and arrive one click at a time. */
+/** Applies a signal to its turn's score. Read-then-write is fine: a turn takes at most one signal of each type (five), and they arrive one click at a time. */
 export async function scoreSignal(db: D1Database, turnId: number, next: (score: number) => number): Promise<void> {
   const r = await db.prepare('SELECT score FROM turns WHERE id = ?').bind(turnId).first<{ score: number }>();
   if (r) await setScore(db, turnId, next(r.score));

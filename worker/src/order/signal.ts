@@ -18,7 +18,8 @@ const MAX_SIGNAL_BODY = 1024;
 /**
  * POST /api/signal { conversationId, turnId, type } → 204.
  * A signal counts only for a stored turn of that same conversation, so every one traces back to an order that passed
- * Turnstile. Capped per conversation and rate-limited per IP hash, so nobody can mint ids to steer the learning.
+ * Turnstile. One of each type per turn, capped per conversation and rate-limited per IP hash, so nobody can mint ids or
+ * repeat a rating to steer the learning.
  */
 export async function handleSignal(c: Context<{ Bindings: Env }>) {
   // A cross-site form can only send form or plain-text types; JSON makes a browser ask first, and we never answer that.
@@ -68,6 +69,7 @@ async function store(c: Context<{ Bindings: Env }>, conversationId: string, turn
       `INSERT INTO signals (conversation_id, turn_id, type, created_at)
        SELECT ?1, ?2, ?3, ?4
        WHERE EXISTS (SELECT 1 FROM turns WHERE id = ?2 AND conversation_id = ?1)
+         AND NOT EXISTS (SELECT 1 FROM signals WHERE conversation_id = ?1 AND turn_id = ?2 AND type = ?3)
          AND (SELECT COUNT(*) FROM signals WHERE conversation_id = ?1) < ?5`,
     )
     .bind(conversationId, turnId, type, now, MAX_SIGNALS_PER_CONVERSATION)

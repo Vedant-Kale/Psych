@@ -68,11 +68,23 @@ describe('POST /api/signal', () => {
     expect(await count('SELECT COUNT(*) AS n FROM signals WHERE conversation_id = ?', id)).toBe(0);
   });
 
+  it('keeps one signal of each type per turn, so one answer cannot be rated over and over', async () => {
+    const id = cid(30);
+    const turnId = await turn(id);
+    expect((await post({ conversationId: id, turnId, type: 'yes' })).status).toBe(204);
+    const score = await count('SELECT score AS n FROM turns WHERE id = ?', turnId);
+    expect((await post({ conversationId: id, turnId, type: 'yes' })).status).toBe(400);
+    expect(await count('SELECT score AS n FROM turns WHERE id = ?', turnId)).toBe(score);
+    expect(await count("SELECT COUNT(*) AS n FROM signals WHERE turn_id = ? AND type = 'yes'", turnId)).toBe(1);
+    expect((await post({ conversationId: id, turnId, type: 'opened-source' })).status).toBe(204);
+  });
+
   it('keeps at most 20 signals per conversation, across different IPs', async () => {
     const id = cid(6);
-    const turnId = await turn(id);
-    for (let i = 0; i < 20; i++) expect((await post({ conversationId: id, turnId, type: 'opened-source' })).status).toBe(204);
-    expect((await post({ conversationId: id, turnId, type: 'yes' })).status).toBe(400);
+    const turnIds = [];
+    for (let i = 0; i < 21; i++) turnIds.push(await turn(id));
+    for (const turnId of turnIds.slice(0, 20)) expect((await post({ conversationId: id, turnId, type: 'opened-source' })).status).toBe(204);
+    expect((await post({ conversationId: id, turnId: turnIds[20], type: 'yes' })).status).toBe(400);
     expect(await count('SELECT COUNT(*) AS n FROM signals WHERE conversation_id = ?', id)).toBe(20);
   });
 
