@@ -59,8 +59,9 @@ export async function handleOrder(c: Context<{ Bindings: Env }>) {
 
   try {
     return await serve(c, parsed.text, ip, parsed.conversationId);
-  } catch {
+  } catch (e) {
     // D1 or any later failure: the visitor still gets something useful, never a 500.
+    console.error('order: failed', e);
     return c.json(houseMenu('ai-error'));
   }
 }
