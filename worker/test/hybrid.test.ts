@@ -72,4 +72,20 @@ describe('retrieveHybrid', () => {
     const got = await retrieveHybrid(index, { ...vectors, 'deleted#0': [1, 0, 0] }, ai([1, 0, 0]), 'business acumen');
     expect(got.map((c) => c.id)).toEqual(['bar-story#0']);
   });
+
+  it('keeps the story flag on a chunk found by keyword and on one found only by meaning, and adds none to other chunks', async () => {
+    const storyChunks: Chunk[] = [
+      { ...chunk('bar-story#0', 'I changed the closing routine so the till balanced every night.', 'Closing the till'), story: true },
+      chunk('expense-track#0', 'Postgres row-level security is forced on every table.'),
+    ];
+    const ms = new MiniSearch<Chunk>(searchOptions);
+    ms.addAll(storyChunks);
+    const idx = ms.toJSON();
+    const byMeaning = await retrieveHybrid(idx, { 'bar-story#0': [1, 0], 'expense-track#0': [0, 1] }, ai([1, 0]), 'business acumen');
+    expect(byMeaning.find((c) => c.id === 'bar-story#0')?.story).toBe(true);
+    const byKeyword = await retrieveHybrid(idx, {}, ai([1, 0]), 'closing till');
+    expect(byKeyword.find((c) => c.id === 'bar-story#0')?.story).toBe(true);
+    const project = await retrieveHybrid(idx, {}, ai([1, 0]), 'postgres security');
+    expect(project[0]).not.toHaveProperty('story');
+  });
 });
