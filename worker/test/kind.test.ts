@@ -225,4 +225,14 @@ describe('POST /api/order — behaviour orders', () => {
     const body = (await (await send('tell me about a time he led a team of row-level security engineers', ai)).json()) as { kind: string };
     expect(body.kind).toBe('none');
   });
+
+  it('sends only story chunks to the model when the best match is a story, so "led a team" is not answered from a project page', async () => {
+    stub();
+    const ai = { run: run({ sentences: [] }) };
+    await send('tell me about a time he led a team', ai);
+    const call = ai.run.mock.calls.find(([model]) => !model.includes('bge'));
+    const evidence = JSON.parse((call![1] as { messages: { content: string }[] }).messages[1]!.content).evidence as { id: string }[];
+    expect(evidence.length).toBeGreaterThan(0);
+    expect(evidence.every((e) => /^(captaincy-college-final|busy-saturday-two-floors|zoo-function-welcome)#/.test(e.id))).toBe(true);
+  });
 });
