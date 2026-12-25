@@ -6,7 +6,7 @@ export const zones: readonly Zone[] = [
   { id: 'pitch', path: '/pitch/', label: 'Pitch', ready: true },
   { id: 'venue', path: '/venue/', label: 'Venue', ready: true },
   { id: 'about', path: '/about/', label: 'About', ready: true },
-  { id: 'study', path: '/study/', label: 'Study', ready: false },
+  { id: 'study', path: '/study/', label: 'Study', ready: true },
 ];
 
 export const fastPath = { path: '/facts/', label: 'Facts' } as const;
