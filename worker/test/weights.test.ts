@@ -62,12 +62,13 @@ describe('learn', () => {
   });
 
   it('never leaves [0.5, 2.0], however many days of pressure', async () => {
-    for (let day = 0; day < 40; day++) {
-      for (let i = 0; i < 5; i++) await learn(env.DB, cid(5000 + day * 10 + i), ['floor#0'], -3, {}, NOW + day * 24 * 60 * 60_000);
+    // 7 clicks a day move a weight by the full 0.2 day cap, so 4 days push 1.0 past 0.5 (to 0.2 without the clamp) in 28 calls, not 200.
+    for (let day = 0; day < 4; day++) {
+      for (let i = 0; i < 7; i++) await learn(env.DB, cid(5000 + day * 10 + i), ['floor#0'], -3, {}, NOW + day * 24 * 60 * 60_000);
     }
     expect(await weightOf('floor#0')).toBe(0.5);
-    for (let day = 0; day < 60; day++) {
-      for (let i = 0; i < 5; i++) await learn(env.DB, cid(9000 + day * 10 + i), ['ceil#0'], 3, { 'ceil#0': 1.9 }, NOW + day * 24 * 60 * 60_000);
+    for (let day = 0; day < 2; day++) {
+      for (let i = 0; i < 7; i++) await learn(env.DB, cid(9000 + day * 10 + i), ['ceil#0'], 3, { 'ceil#0': 1.9 }, NOW + day * 24 * 60 * 60_000);
     }
     expect(await weightOf('ceil#0')).toBe(2);
   });
