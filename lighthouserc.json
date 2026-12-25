@@ -5,11 +5,22 @@
       "url": [
         "/index.html",
         "/desk/index.html",
-        "/study/index.html",
-        "/about/index.html",
         "/pitch/index.html",
         "/venue/index.html",
-        "/facts/index.html"
+        "/about/index.html",
+        "/study/index.html",
+        "/facts/index.html",
+        "/order/index.html",
+        "/influences/index.html",
+        "/privacy/index.html",
+        "/projects/expense-track/index.html",
+        "/projects/geourban-ai/index.html",
+        "/projects/personal-finance-ai/index.html",
+        "/projects/stellarforge/index.html",
+        "/palace/busy-saturday-two-floors/index.html",
+        "/palace/captaincy-college-final/index.html",
+        "/palace/why-bars-light-amber/index.html",
+        "/palace/zoo-function-welcome/index.html"
       ],
       "numberOfRuns": 2
     },
