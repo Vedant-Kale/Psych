@@ -79,7 +79,7 @@ Companion files: [Design](Design.md) · [Architecture](Architecture.md) · [Tech
 | 45 | 12-23 | Fast path always visible ("Skip the world"); still tier for no-WebGL, reduced motion and weak phones | APPROVED | Recruiters in a hurry |
 | 46 | 12-23 | Skill allocation: one tool per job; `caveman` owns chat voice and commit messages, `ponytail` owns code and its review (Workflow.md) | APPROVED | No duplicate work, fewer tokens |
 | 47 | 12-23 | Owner **approved all five technical decisions** in plans/world.md (baked glTF planet with a live camera; scroll and arrow keys; VRM character with toon outline; client navigation with a view transition; tiers reused from the old route work) | APPROVED | Owner, 2026-12-23, ticket #139 |
-| 48 | 12-23 | Delaware North: owner hired for MCG, Marvel Stadium and MRC; title and start date pending, so the site says "hired, starting soon" | APPROVED / details OPEN | Owner, ticket #134 |
+| 48 | 12-23 | Delaware North: owner hired for the Melbourne Cricket Ground and Marvel Stadium, as a food and beverage attendant, starting January 2027; MRC not confirmed so not shown | APPROVED | Owner, ticket #134 |
 
 ## 5. Open items
 
@@ -92,6 +92,6 @@ Companion files: [Design](Design.md) · [Architecture](Architecture.md) · [Tech
 | Year-two domain renewal price; Groq free limits; R2 free limits | Before relying on them |
 | Owner accounts: GitHub repo, Cloudflare account (personal email, not RMIT) | M1 |
 | Story interview sessions (captaincy, bar and events work, feedback, pressure, a mistake) | Order v2 |
-| Delaware North venue, title and start date | Phase 1 |
+| Delaware North: what MRC is (only if it is a third venue) | Phase 1 |
 | 10–20 beta testers for the private staging Order | Launch gates |
 | Staging: Turnstile hostname + staging Worker secrets (owner sets them) | Staging ticket |

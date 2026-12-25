@@ -42,3 +42,5 @@ AGENTS.md
 __pycache__/
 .claude/settings.local.json
 .lighthouseci/
+
+.Rhistory

@@ -58,6 +58,7 @@ describe('profileChunks', () => {
       { title: 'Bartending', kind: 'hospitality' },
       { title: 'Ushering at stadiums', kind: 'events' },
     ],
+    hobbies: ['football'],
     skills: [{ name: 'Row-level security in Postgres', evidence: ['expense-track'] }],
     contact: { github: 'https://github.com/x' },
   };
@@ -127,5 +128,16 @@ describe('buildSearchIndex', () => {
     expect(top?.id).toBe('expense-track#0');
     expect(top?.sourceId).toBe('expense-track');
     expect(String(top?.text)).toMatch(/row-level security/i);
+  });
+});
+
+describe('the built search index', () => {
+  // The build writes worker/generated/search-index.json; `npm run verify` builds before it tests.
+  const ms = MiniSearch.loadJS<Chunk>(JSON.parse(readFileSync('worker/generated/search-index.json', 'utf8')), searchOptions);
+
+  it('flags chunks of story posts as stories, and no others', () => {
+    expect(ms.getStoredFields('captaincy-college-final#0')?.story).toBe(true);
+    expect(ms.getStoredFields('expense-track#0')?.story).toBeUndefined(); // a project
+    expect(ms.getStoredFields('why-bars-light-amber#0')?.story).toBeUndefined(); // a post, but not a story
   });
 });

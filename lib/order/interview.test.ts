@@ -8,6 +8,7 @@ const profile = (linkedin?: string): Profile => ({
   location: 'l',
   education: [],
   roles: [],
+  hobbies: ['football'],
   skills: [],
   contact: { github: 'https://github.com/x', ...(linkedin ? { linkedin } : {}) },
 });

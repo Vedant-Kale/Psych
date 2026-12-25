@@ -39,19 +39,20 @@ h2 { font-family: var(--font-display), Georgia, serif; font-size: 1.4rem; margin
   font-weight: 600;
 }
 
-/* The Order: one amber pool of light over the counter; the button is the only filled amber. */
+/* The Order, in the desk skin: the laptop screen glowing in a dark room. The form is the screen; the button is the only filled amber. */
 .order { background: radial-gradient(ellipse 70% 32rem at 50% 0, rgb(242 180 90 / 0.13), transparent 70%); }
-.order-form { margin-top: 2rem; }
-.order-label { display: block; font-family: Georgia, serif; font-size: 1.25rem; }
+.order .meta { font-family: ui-monospace, monospace; font-size: 0.85rem; }
+.order-form { margin-top: 2rem; padding: 1.25rem; border: 1px solid var(--line); border-radius: 0.5rem; background: color-mix(in srgb, var(--ink) 88%, var(--paper)); box-shadow: 0 0 3rem rgb(242 180 90 / 0.07); }
+.order-label { display: block; font-family: var(--font-display), Georgia, serif; font-size: 1.25rem; }
 .order-text {
   width: 100%;
   margin-top: 0.5rem;
   padding: 0.875rem 1rem;
-  border: 1px solid #4a3a28;
+  border: 1px solid var(--muted);
   border-radius: 0.375rem;
-  background: #16120d;
+  background: var(--ink);
   color: var(--paper);
-  font: 1.15rem/1.5 Georgia, serif;
+  font: 1rem/1.5 ui-monospace, monospace;
   resize: vertical;
 }
 .order-text:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; border-color: transparent; }
@@ -74,7 +75,7 @@ h2 { font-family: var(--font-display), Georgia, serif; font-size: 1.4rem; margin
 .order-result h2:focus { outline: none; }
 .order-result h2:focus-visible { outline: 2px solid var(--amber); outline-offset: 4px; }
 .exits { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--line); }
-.exits-question { font-family: Georgia, serif; font-size: 1.125rem; margin: 0.5rem 0; }
+.exits-question { font-family: var(--font-display), Georgia, serif; font-size: 1.125rem; margin: 0.5rem 0; }
 .exits-chips { list-style: none; display: flex; gap: 0.5rem; flex-wrap: wrap; padding: 0; margin: 0.25rem 0 0; }
 .order-clarify { margin: 1rem 0; }
 .order-clarify > .order-button { margin-top: 0.5rem; }

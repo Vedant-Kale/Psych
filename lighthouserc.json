@@ -4,6 +4,11 @@
       "staticDistDir": "out",
       "url": [
         "/index.html",
+        "/desk/index.html",
+        "/study/index.html",
+        "/about/index.html",
+        "/pitch/index.html",
+        "/venue/index.html",
         "/facts/index.html"
       ],
       "numberOfRuns": 2

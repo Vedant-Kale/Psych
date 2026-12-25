@@ -6,16 +6,19 @@ education:
     institution: RMIT University
     status: in progress
 roles:
-  - title: Level 2 front-of-house bartender at Garden State Hotel (Australian Venue Co)
-    kind: hospitality
   - title: Food and beverage attendant at Melbourne Zoo (Levy, Compass Group)
     kind: hospitality
   - title: Retail bar and food and beverage attendant at stadiums, including AAMI Park (Pinnacle People, Sidekicker, Gema Group)
+    kind: hospitality
+  - title: Level 2 front-of-house bartender at Garden State Hotel (Australian Venue Co)
     kind: hospitality
   - title: Usher at AFLW, Ikon Park (Spark Group)
     kind: events
   - title: Ushering and ticketing at Melbourne venues and stadiums
     kind: events
+  - title: 'Food and beverage attendant at Delaware North, Melbourne Cricket Ground and Marvel Stadium, starting January 2027'
+    kind: hospitality
+hobbies: [football, movies, reading, music, driving, adventures, painting, philosophy, gym, psychology, physics, maths]
 skills:
   - name: Row-level security in Postgres
     evidence: [expense-track]

@@ -9,7 +9,7 @@ on:
     tags: ['v*']
   workflow_dispatch:
   pull_request:
-    paths: ['evals/**', '.github/workflows/evals.yml', 'worker/src/order/**', 'lib/order/**']
+    paths: ['evals/**', '.github/workflows/evals.yml', 'worker/src/order/**', 'lib/order/**', '!**/*.test.ts']
 
 permissions:
   contents: read

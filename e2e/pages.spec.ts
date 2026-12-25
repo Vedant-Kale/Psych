@@ -53,7 +53,7 @@ for (const path of ['/facts/', ...projects.map((p) => `/projects/${p.slug}/`), '
 
 test('sitemap lists every static route', async ({ request }) => {
   const xml = await (await request.get('/sitemap.xml')).text();
-  for (const path of ['/', '/facts/', '/influences/', '/order/', '/privacy/', '/palace/why-bars-light-amber/', ...projects.map((p) => `/projects/${p.slug}/`)]) {
+  for (const path of ['/', '/desk/', '/study/', '/about/', '/pitch/', '/venue/', '/facts/', '/influences/', '/order/', '/privacy/', '/palace/why-bars-light-amber/', ...projects.map((p) => `/projects/${p.slug}/`)]) {
     expect(xml).toContain(`${path}</loc>`);
   }
 });

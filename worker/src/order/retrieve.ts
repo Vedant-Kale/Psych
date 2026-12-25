@@ -18,7 +18,12 @@ export function retrieve(index: AsPlainObject, text: string, k = 6): Chunk[] {
   return load(index)
     .search(text)
     .slice(0, k)
-    .map((r) => ({ id: String(r.id), sourceId: r.sourceId as string, title: r.title as string, text: r.text as string }));
+    .map((r) => ({ id: String(r.id), sourceId: r.sourceId as string, title: r.title as string, text: r.text as string, ...(r.story ? { story: true } : {}) }));
+}
+
+/** When the best match for a behaviour question is a story, answer from stories only; a project question keeps every chunk. */
+export function preferStories(chunks: Chunk[]): Chunk[] {
+  return chunks[0]?.story ? chunks.filter((c) => c.story) : chunks;
 }
 
 export const EMBED_MODEL = '@cf/baai/bge-small-en-v1.5';
@@ -56,7 +61,8 @@ async function embedQuery(ai: AiRunner, text: string, dims: number, timeoutMs: n
     ])) as { data?: unknown } | null;
     const v = Array.isArray(out?.data) ? (out.data as unknown[])[0] : undefined;
     return Array.isArray(v) && v.length === dims && v.every((n) => typeof n === 'number') ? (v as number[]) : null;
-  } catch {
+  } catch (e) {
+    console.error('order: embedding failed, using keywords only', e);
     return null;
   } finally {
     if (timer !== undefined) clearTimeout(timer);
@@ -98,7 +104,7 @@ export async function retrieveHybrid(
         add(id, rank);
         if (!byId.has(id)) {
           const f = ms.getStoredFields(id)!;
-          byId.set(id, { id, sourceId: f.sourceId as string, title: f.title as string, text: f.text as string });
+          byId.set(id, { id, sourceId: f.sourceId as string, title: f.title as string, text: f.text as string, ...(f.story ? { story: true } : {}) });
         }
       });
   }

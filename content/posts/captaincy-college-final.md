@@ -11,7 +11,7 @@ themes: [leadership, pressure, decision, teamwork]
 
 ## Situation
 
-In 2023, during my bachelor's, I captained my college football team in the final of an inter-college tournament. I was playing central defensive midfield (CDM). We were attacking well, but the right side of our defence was weak. Our right defender kept pressing the opponent while our midfielders and attackers were not yet back, so the ball could get past him into our box and put the rest of the defence under pressure.
+In 2023, during my bachelor's, I captained the football team of Pillai College of Engineering in the final of an inter-college tournament. I was playing central defensive midfield (CDM). We were attacking well, but the right side of our defence was weak. Our right defender kept pressing the opponent while our midfielders and attackers were not yet back, so the ball could get past him into our box and put the rest of the defence under pressure.
 
 ## Action
 

@@ -2,11 +2,11 @@ export type Zone = { id: string; path: string; label: string; ready: boolean };
 
 /** The five zones. `ready` flips to true when the zone's page ships, so the bar never links to a missing page. */
 export const zones: readonly Zone[] = [
-  { id: 'desk', path: '/desk/', label: 'Desk', ready: false },
-  { id: 'pitch', path: '/pitch/', label: 'Pitch', ready: false },
-  { id: 'venue', path: '/venue/', label: 'Venue', ready: false },
-  { id: 'about', path: '/about/', label: 'About', ready: false },
-  { id: 'study', path: '/study/', label: 'Study', ready: false },
+  { id: 'desk', path: '/desk/', label: 'Desk', ready: true },
+  { id: 'pitch', path: '/pitch/', label: 'Pitch', ready: true },
+  { id: 'venue', path: '/venue/', label: 'Venue', ready: true },
+  { id: 'about', path: '/about/', label: 'About', ready: true },
+  { id: 'study', path: '/study/', label: 'Study', ready: true },
 ];
 
 export const fastPath = { path: '/facts/', label: 'Facts' } as const;
