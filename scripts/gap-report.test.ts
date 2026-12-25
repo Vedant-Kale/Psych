@@ -66,6 +66,12 @@ describe('buildReport — a public issue body from private rows', () => {
     }
   });
 
+  it('hides small headline counts too, so a quiet week does not point at its one visitor', () => {
+    const quiet = buildReport([turn('tell me about a time he led a team', -2)], { turns: 1, followups: 0 }, new Date('2026-11-25T00:00:00Z'));
+    expect(quiet).toMatch(/<3 orders, <3 of them scored below zero/);
+    expect(quiet).not.toMatch(/\b1 orders?\b|\b1 of them\b/);
+  });
+
   it('drops evidence ids that do not look like a chunk id, so nothing else can ride along', () => {
     const odd = [1, 2, 3].map(() => turn('led a team', -2, ['not an id: leaked text', 'expense-track#0']));
     const out = buildReport(odd, outcomes, new Date('2026-11-25T00:00:00Z'));

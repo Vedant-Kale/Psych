@@ -42,7 +42,7 @@ export function buildReport(turns: TurnRow[], outcomes: OutcomeRow | undefined, 
 
   const demerited = turns.filter((t) => t.score < 0);
   const o = outcomes ?? {};
-  lines.push(`Last 7 days: ${o.turns ?? turns.length} orders, ${demerited.length} of them scored below zero.`);
+  lines.push(`Last 7 days: ${shown(o.turns ?? turns.length)} orders, ${shown(demerited.length)} of them scored below zero.`);
   lines.push(`Rephrase rate: ${pct(o.reworded ?? 0, o.followups ?? 0)}. Satisfied: ${pct(o.yes ?? 0, (o.yes ?? 0) + (o.no ?? 0))} of answered.`, '');
 
   const byTheme = new Map<string, number>();
