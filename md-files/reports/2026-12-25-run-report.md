@@ -96,7 +96,7 @@ It now lives at `scripts/ship.sh` (`scripts/ship.sh <issue> <title>`, run from a
 - No `set -e`. Every exit prints `SHIP STOPPED: <reason>`.
 - It merges only when every check except `evals` has passed. If `evals` failed, it prints a note and still merges.
 - It confirms the PR state is `MERGED` and prints the new `main` commit.
-- Shipping PR #190 was its first full end-to-end run, and it worked. The failure and pending-check paths are untested.
+- Shipping PR #190 was its first full end-to-end run, and it worked. PR #192 (this report) went through it cleanly too. The failure and pending-check paths are still untested.
 
 ## What I did not do or check
 
@@ -104,7 +104,7 @@ It now lives at `scripts/ship.sh` (`scripts/ship.sh <issue> <title>`, run from a
 - **Lighthouse** was never run locally. CI passed it on every PR.
 - **Not verified live:** real Order answers, the 503 path and the missing-address 400 path. Production has the AI off (`ORDER_ENABLED` is `false`), `/api/order` needs a Turnstile token I cannot mint, and Cloudflare always adds the client address. The worker tests and the green `evals` runs cover these.
 - **Untracked files** `.claude/`, `skills-lock.json` and `spikes/dist/` were untracked before I started. I left them alone.
-- **This report** is a new file and is not committed. Main is protected, so committing it needs a branch and PR.
+- **This report** was committed afterwards, as PR #192 (issue #191).
 
 ## Waiting on you
 
