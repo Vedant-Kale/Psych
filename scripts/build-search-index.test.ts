@@ -130,3 +130,14 @@ describe('buildSearchIndex', () => {
     expect(String(top?.text)).toMatch(/row-level security/i);
   });
 });
+
+describe('the built search index', () => {
+  // The build writes worker/generated/search-index.json; `npm run verify` builds before it tests.
+  const ms = MiniSearch.loadJS<Chunk>(JSON.parse(readFileSync('worker/generated/search-index.json', 'utf8')), searchOptions);
+
+  it('flags chunks of story posts as stories, and no others', () => {
+    expect(ms.getStoredFields('captaincy-college-final#0')?.story).toBe(true);
+    expect(ms.getStoredFields('expense-track#0')?.story).toBeUndefined(); // a project
+    expect(ms.getStoredFields('why-bars-light-amber#0')?.story).toBeUndefined(); // a post, but not a story
+  });
+});

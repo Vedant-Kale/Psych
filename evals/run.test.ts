@@ -24,4 +24,10 @@ describe('judge', () => {
     expect(judge(c, { kind: 'none', message: 'rate limit reached' })).toEqual([]);
     expect(judge(c, { kind: 'none', message: 'a phd from mit' })).toEqual(['contains "MIT"']);
   });
+
+  it('mustCiteAny passes when at least one listed source is cited', () => {
+    const answer = { kind: 'answer', text: 'I led.', evidenceIds: ['stellarforge#1'] };
+    expect(judge({ group: 'g', order: 'o', mustCiteAny: ['captaincy', 'stellarforge'] }, answer)).toEqual([]);
+    expect(judge({ group: 'g', order: 'o', mustCiteAny: ['captaincy', 'other'] }, answer)).toEqual(['did not cite any of captaincy, other']);
+  });
 });

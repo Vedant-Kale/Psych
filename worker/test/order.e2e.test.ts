@@ -31,6 +31,17 @@ const orderWith = (overrides: Record<string, unknown>, text: string) =>
     createExecutionContext(),
   );
 
+describe('POST /api/order — no client address', () => {
+  it('is rejected with 400 so unknown visitors never share one rate-limit bucket', async () => {
+    const res = await exports.default.fetch(url, {
+      method: 'POST',
+      body: JSON.stringify({ text: 'an engineer', turnstileToken: 'tok' }),
+      headers: { 'content-type': 'application/json' },
+    });
+    expect(res.status).toBe(400);
+  });
+});
+
 describe('POST /api/order — bad input never yields a 500', () => {
   it('non-JSON body → 400', async () => {
     expect((await post('not json{')).status).toBe(400);

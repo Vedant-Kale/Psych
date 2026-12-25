@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 const captaincySlug = 'captaincy-college-final';
 
 // shortcut: achievements are hard-coded from the captaincy post, the only source today; move to profile.yaml when a second one exists.
-const achievements = ['Won the inter-college football tournament as captain, final 4-3'];
+const achievements = ['Captain of the football team at Pillai College of Engineering', 'Won the inter-college football tournament as captain, final 4-3'];
 
 export default function PitchPage() {
   const post = allPosts().find((p) => p.slug === captaincySlug);
