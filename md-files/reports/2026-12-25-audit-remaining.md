@@ -2,7 +2,7 @@
 
 The first audit (see `2026-12-25-run-report.md`) read the Order path, the zone pages, the CI workflow and the wrangler config. This one covers what it skipped: the deploy workflow, three build scripts and the open Dependabot pull requests. Read-only: nothing here changed any code.
 
-Not read: `evals/simulate.ts`, `scripts/gap-report.ts`, `scripts/make-conversations.ts`, the Blender and asset tooling, and `spikes/`.
+Not read: `scripts/gap-report.ts`, `scripts/make-conversations.ts`, the Blender and asset tooling, and `spikes/`.
 
 ## Findings
 
@@ -29,3 +29,4 @@ The staging job uploads the build with `retention-days: 1`. If a deploy run is r
 - **Vector size guard**: `vectors.json` over 1 MiB fails the build.
 - **Launch gates** (`evals/gates.ts`): a gate with too little data reports `no-data` and never passes by default, so the AI cannot be declared launch-ready without enough held-out turns, followups, ratings and daily-call data. The exit code is non-zero unless every gate passes.
 - **Graph build** (`scripts/build-graph.ts`): duplicate slugs and links to unknown slugs fail the build, and the layout is seeded, so builds are repeatable.
+- **Simulator** (`evals/simulate.ts`): a run is capped by `--max-model-turns`, each turn uses its own client address so it never trips the visitor rate limit, any over-claim fails the run, and the batch rotates daily so a capped run covers a different slice each day.
