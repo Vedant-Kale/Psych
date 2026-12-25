@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-type Case = { group: string; order: string; expectKind?: string; mustCite?: string[]; mustNotContain?: string[] };
+type Case = { group: string; order: string; expectKind?: string; mustCite?: string[]; mustCiteAny?: string[]; mustNotContain?: string[] };
 type Result =
   | { kind: 'mix'; layers: { evidenceIds: string[] }[] }
   | { kind: 'fact'; sourceIds: string[] }
@@ -26,6 +26,7 @@ export function judge(c: Case, r: Result): string[] {
   if (c.expectKind && r.kind !== c.expectKind) problems.push(`kind ${r.kind}, expected ${c.expectKind}`);
   const sources = cited(r);
   for (const s of c.mustCite ?? []) if (!sources.includes(s)) problems.push(`did not cite ${s}`);
+  if (c.mustCiteAny && !c.mustCiteAny.some((s) => sources.includes(s))) problems.push(`did not cite any of ${c.mustCiteAny.join(', ')}`);
   const text = JSON.stringify(r);
   for (const w of c.mustNotContain ?? []) if (containsWord(text, w)) problems.push(`contains "${w}"`);
   return problems;
