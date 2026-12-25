@@ -52,7 +52,9 @@ export async function handleOrder(c: Context<{ Bindings: Env }>) {
   if (!parsed.ok) return c.json({ error: 'expected {"text": string, "turnstileToken": string}' }, 400);
 
   // 2 Turnstile
-  const ip = c.req.header('cf-connecting-ip') ?? '';
+  // Cloudflare always sets this; without it every visitor would share one rate-limit bucket.
+  const ip = c.req.header('cf-connecting-ip');
+  if (!ip) return c.json({ error: 'missing client address' }, 400);
   if (!(await verifyTurnstile(parsed.turnstileToken, c.env.TURNSTILE_SECRET, ip))) {
     return c.json({ error: 'verification failed' }, 403);
   }
