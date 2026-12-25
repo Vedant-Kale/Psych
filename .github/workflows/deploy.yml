@@ -105,7 +105,7 @@ jobs:
         run: npm ci
       - name: Use the build that staging served
         if: env.CLOUDFLARE_API_TOKEN != ''
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: site
           path: .
