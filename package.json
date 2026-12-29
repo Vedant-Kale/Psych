@@ -24,8 +24,8 @@
     "assets:optimize": "gltf-transform optimize --compress meshopt --texture-compress ktx2"
   },
   "dependencies": {
-    "hono": "5.0.3",
-    "minisearch": "7.2.0",
+    "hono": "5.0.5",
+    "minisearch": "7.3.0",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -33,11 +33,11 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@cloudflare/vitest-plugin": "1.13.0",
-    "@cloudflare/workers-types": "5.20261217.1",
-    "@content-collections/core": "0.15.5",
+    "@cloudflare/vitest-plugin": "1.13.2",
+    "@cloudflare/workers-types": "5.20261223.1",
+    "@content-collections/core": "0.15.6",
     "@content-collections/markdown": "0.1.4",
-    "@content-collections/next": "0.2.12",
+    "@content-collections/next": "0.2.13",
     "@gltf-transform/cli": "^4.5.1",
     "@lhci/cli": "^0.18.0",
     "@playwright/test": "1.66.1",
@@ -50,7 +50,7 @@
     "serve": "14.2.8",
     "typescript": "6.0.3",
     "vitest": "5.1.2",
-    "wrangler": "4.176.0"
+    "wrangler": "4.177.0"
   },
   "allowScripts": {
     "workerd@1.20261123.1": true,
