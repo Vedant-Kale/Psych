@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { assertSmallEnough, embedChunks, VECTORS_LIMIT } from './embed-chunks.ts';
+import { assertSmallEnough, buildVectors, embedChunks, VECTORS_LIMIT } from './embed-chunks.ts';
 
 describe('embedChunks', () => {
   it('embeds in batches, maps each vector to its chunk id and rounds to 4 decimals', async () => {
@@ -24,6 +24,28 @@ describe('embedChunks', () => {
 
   it('fails when the API returns a different number of vectors than texts', async () => {
     await expect(embedChunks([{ id: 'a#0', text: 'a' }, { id: 'a#1', text: 'b' }], async () => [[1]])).rejects.toThrow(/2 texts but 1 vectors/);
+  });
+});
+
+describe('buildVectors', () => {
+  const chunks = () => [{ id: 'a#0', text: 'a' }];
+
+  it('with no token, ships keyword search only and never calls the API', async () => {
+    const embedWith = vi.fn();
+    expect(await buildVectors({}, chunks, embedWith)).toEqual({});
+    expect(await buildVectors({ CLOUDFLARE_API_TOKEN: 't' }, chunks, embedWith)).toEqual({});
+    expect(embedWith).not.toHaveBeenCalled();
+  });
+
+  it('with a token, a failed embed fails the build instead of quietly shipping keyword search', async () => {
+    const env = { CLOUDFLARE_API_TOKEN: 't', CLOUDFLARE_ACCOUNT_ID: 'acc' };
+    const failing = () => async () => {
+      throw new Error('embeddings API 401: Authentication error');
+    };
+    await expect(buildVectors(env, chunks, failing)).rejects.toThrow(/401/);
+    const working = vi.fn(() => async (texts: string[]) => texts.map(() => [0.5]));
+    expect(await buildVectors(env, chunks, working)).toEqual({ 'a#0': [0.5] });
+    expect(working).toHaveBeenCalledWith('acc', 't');
   });
 });
 
