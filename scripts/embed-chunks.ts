@@ -40,23 +40,28 @@ const cloudflareEmbed =
     return body.result.data;
   };
 
-async function main() {
-  const out = 'worker/generated/vectors.json';
-  const { CLOUDFLARE_API_TOKEN: token, CLOUDFLARE_ACCOUNT_ID: account } = process.env;
-  let vectors: Record<string, number[]> = {};
+/**
+ * No token (local builds, forks, Dependabot): keyword search only. With a token, any embed failure throws and fails
+ * the build, so a broken token can't quietly ship keyword-only search again (#204).
+ */
+export async function buildVectors(
+  env: Record<string, string | undefined>,
+  loadChunks: () => { id: string; text: string }[],
+  embedWith: (account: string, token: string) => Embed = cloudflareEmbed,
+): Promise<Record<string, number[]>> {
+  const { CLOUDFLARE_API_TOKEN: token, CLOUDFLARE_ACCOUNT_ID: account } = env;
   if (!token || !account) {
     console.log('vectors: no Cloudflare token, so keyword search only (worker/generated/vectors.json is empty)');
-  } else {
-    try {
-      const chunks = JSON.parse(readFileSync('worker/generated/chunks.json', 'utf8')) as { id: string; text: string }[];
-      vectors = await embedChunks(chunks, cloudflareEmbed(account, token));
-      console.log(`vectors: ${Object.keys(vectors).length} chunks embedded`);
-    } catch (e) {
-      // A failed embeddings call must not stop a deploy: the Worker falls back to keyword search.
-      console.log(`::warning::embeddings failed, shipping keyword search only: ${e instanceof Error ? e.message : String(e)}`);
-      vectors = {};
-    }
+    return {};
   }
+  const vectors = await embedChunks(loadChunks(), embedWith(account, token));
+  console.log(`vectors: ${Object.keys(vectors).length} chunks embedded`);
+  return vectors;
+}
+
+async function main() {
+  const out = 'worker/generated/vectors.json';
+  const vectors = await buildVectors(process.env, () => JSON.parse(readFileSync('worker/generated/chunks.json', 'utf8')) as { id: string; text: string }[]);
   const json = JSON.stringify(vectors);
   assertSmallEnough(json);
   writeFileSync(out, json);
