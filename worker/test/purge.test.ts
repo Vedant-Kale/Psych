@@ -38,6 +38,8 @@ describe('purgeOld', () => {
 describe('scheduled handler', () => {
   it('runs the purge', async () => {
     const now = Date.now();
+    // The handler purges with the real clock, which would also sweep up the first test's rows (dated from NOW); start empty.
+    await env.DB.batch(['unknown_questions', 'rate_limits', 'ai_budget'].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
     await seed(now);
     const before = await count('SELECT COUNT(*) AS n FROM unknown_questions');
     const ctx = createExecutionContext();
